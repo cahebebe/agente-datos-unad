@@ -1,0 +1,60 @@
+PREGUNTA (Q30): ¿Cuántos de los estudiantes nuevos de 2025 respondieron la encuesta de caracterización ese mismo año?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:32:18-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta
+2031	16-01
+2032	16-02
+2033	08-03
+2034	16-04
+2035	16-05
+
+-- SQL [paso 2]:
+SELECT COUNT(DISTINCT t.id_estudiante) AS count_new_2025_responded
+FROM v_target_desercion_temprana t
+JOIN v_caracterizacion c ON c.id_estudiante = t.id_estudiante
+WHERE t.anio_ingreso = 2025
+  AND c.periodo_id IN (2031,2032,2033,2034,2035);
+
+count_new_2025_responded
+86430
+
+-- SQL [paso 3]:
+SELECT COUNT(*) AS total_new_2025
+FROM v_target_desercion_temprana
+WHERE anio_ingreso = 2025;
+
+total_new_2025
+88629
+
+-- SQL [paso 4]:
+SELECT 86430.0/88629 AS proportion;
+
+proportion
+0.975188707984971
+
+-- razonamiento:
+So 97.5% responded. That seems plausible.
+
+But we need to ensure that we didn't double count if a student had multiple characterization records in 2025. But we used DISTINCT id_estudiante, so fine.
+
+Now we need to produce answer in Spanish, brief, with numbers. Also mention that we used v_target_desercion_temprana and v_caracterizacion. Also mention that we filtered by period_id for 2025. Also mention that we counted distinct students. Also mention that we didn't find any group less than 5. Provide final answer.
+
+Let's craft final answer.
+
+-- conclusion (paso 5):
+**Respuesta**
+
+De los estudiantes que ingresaron a la UNAD por primera vez en el año 2025, **86 430** (≈ 97,5 %) completaron la encuesta de caracterización durante ese mismo año.
+
+**Cómo se obtuvo**
+
+1. Se usó la vista `v_target_desercion_temprana`, que contiene únicamente estudiantes nuevos (primer periodo de matrícula) y su año de ingreso.  
+2. Se filtró por `anio_ingreso = 2025`.  
+3. Se unió con la vista `v_caracterizacion` (que agrupa las respuestas de caracterización por estudiante y periodo).  
+4. Se consideraron los periodos de 2025 (`periodo_id` 2031‑2035) y se contó el número de estudiantes distintos que tenían al menos una respuesta de caracterización en esos periodos.
+
+No se encontraron grupos de menos de 5 estudiantes, por lo que la cifra se reporta sin agregación adicional.
+TIEMPO_TOTAL_S: 16.0

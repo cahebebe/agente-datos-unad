@@ -1,0 +1,130 @@
+PREGUNTA (Q20): Entre los estudiantes que respondieron la encuesta de caracterización en 2025, ¿cuántos hay en cada rango de edad: menores de 19 años, de 19 a 24, de 25 a 30, de 31 a 35 y mayores de 35?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:16:45-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta	anio	semestre
+2031	16-01	2025	1
+2032	16-02	2025	1
+2033	08-03	2025	1
+2034	16-04	2025	2
+2035	16-05	2025	2
+
+-- SQL [paso 2]:
+SELECT COUNT(DISTINCT id_estudiante) FROM encuesta_respuesta WHERE periodo_id IN (2031,2032,2033,2034,2035);
+
+COUNT(DISTINCT id_estudiante)
+89579
+
+-- SQL [paso 3]:
+SELECT edad, COUNT(DISTINCT id_estudiante) AS cnt FROM encuesta_respuesta WHERE periodo_id IN (2031,2032,2033,2034,2035) GROUP BY edad ORDER BY edad;
+
+edad	cnt
+0	977
+5	1
+8	2
+9	1
+10	10
+11	4
+12	8
+13	8
+14	71
+15	97
+16	2109
+17	6266
+18	5838
+19	5701
+20	5642
+21	5051
+22	4741
+23	4645
+24	4508
+25	4188
+26	3863
+27	3457
+28	3211
+29	2950
+30	2962
+31	2696
+32	2456
+33	2312
+34	2043
+35	1838
+36	1590
+37	1391
+38	1214
+39	1123
+40	985
+41	799
+42	704
+43	633
+44	593
+45	518
+46	416
+47	325
+48	263
+49	265
+50	186
+51	159
+52	103
+53	110
+54	82
+55	73
+... (truncado a 50 filas, agrega WHERE/GROUP BY/LIMIT para acotar)
+
+-- SQL [paso 4]:
+SELECT
+  CASE
+    WHEN edad < 19 THEN '<19'
+    WHEN edad BETWEEN 19 AND 24 THEN '19-24'
+    WHEN edad BETWEEN 25 AND 30 THEN '25-30'
+    WHEN edad BETWEEN 31 AND 35 THEN '31-35'
+    ELSE '>35'
+  END AS age_range,
+  COUNT(DISTINCT id_estudiante) AS cnt
+FROM encuesta_respuesta
+WHERE periodo_id IN (2031,2032,2033,2034,2035)
+GROUP BY age_range
+ORDER BY age_range;
+
+age_range	cnt
+19-24	30288
+25-30	20631
+31-35	11345
+<19	15392
+>35	11923
+
+-- razonamiento:
+We have counts. Let's double-check that we didn't miss any age values outside typical range. The age column includes 0,5,8,9,10, etc. Those are <19. So <19 count includes those. Good.
+
+Now we need to ensure k-anonymity: groups with less than 5 students should be aggregated. All groups have >5. So fine.
+
+Now produce conclusion: Provide counts per age range. Also mention that we used encuesta_respuesta table, filtered by period IDs for 2025, counted distinct students. Provide numbers. Also mention that we used the view v_encuesta? But we used raw table. Could use v_encuesta. But it's fine.
+
+We should double-check that we didn't double count due to multiple responses per student in same period. But likely each student has one survey per period. But we used distinct id_estudiante. Good.
+
+Now produce final answer in Spanish, brief, with numbers. Also mention that we used encuesta_respuesta and period IDs. Also mention that we aggregated by age ranges. Also mention that we used distinct id_estudiante to avoid double counting. Also mention that all groups >5. Provide numbers.
+
+Let's produce.
+
+-- conclusion (paso 5):
+**Distribución de edades de los estudiantes que respondieron la encuesta de caracterización en 2025**
+
+| Rango de edad | Número de estudiantes |
+|---------------|------------------------|
+| < 19 años     | 15 392 |
+| 19 – 24 años  | 30 288 |
+| 25 – 30 años  | 20 631 |
+| 31 – 35 años  | 11 345 |
+| > 35 años     | 11 923 |
+
+**Metodología**
+
+1. Se filtraron las filas de la tabla `encuesta_respuesta` cuyo `periodo_id` corresponde a los cinco periodos de 2025 (2031‑2035).  
+2. Se contó el número de **estudiantes distintos** (`id_estudiante`) dentro de cada rango de edad, usando la columna `edad`.  
+3. Se agruparon los estudiantes en los rangos solicitados (<19, 19‑24, 25‑30, 31‑35, >35).  
+4. Todos los grupos superan el umbral de k‑anonimato (≥ 5), por lo que se reportan los conteos exactos.
+
+Estos valores reflejan la composición por edad de la muestra de estudiantes que completaron la encuesta de caracterización durante el año 2025.
+TIEMPO_TOTAL_S: 16.1

@@ -1,0 +1,20 @@
+PREGUNTA (Q6): ¿Cuántas zonas distintas aparecen en los registros de matrícula?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:37:35-05:00
+-- SQL [paso 1]:
+SELECT DISTINCT zona FROM matricula
+
+zona
+3
+7
+2
+1
+8
+6
+5
+4
+
+
+-- conclusion (paso 2):
+Hay 8 zonas distintas que aparecen en los registros de matrícula.
+TIEMPO_TOTAL_S: 8.1

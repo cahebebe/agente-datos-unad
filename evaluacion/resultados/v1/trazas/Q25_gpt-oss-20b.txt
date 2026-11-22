@@ -1,0 +1,35 @@
+PREGUNTA (Q25): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:12:55-05:00
+-- SQL [paso 1]:
+SELECT n.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retenidos, ROUND(100.0*SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retencion
+FROM v_target_desercion_temprana t
+JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo
+JOIN nivel_formacion n ON n.nivel_id = m.nivel_id
+WHERE t.anio_ingreso = 2021 AND t.semestre_ingreso = 1
+GROUP BY n.nombre
+ORDER BY n.nombre;
+
+nivel	total	retenidos	pct_retencion
+Especializacion	776	567	73.07
+Maestria	371	272	73.32
+Profesional	23408	18467	78.89
+Tecnologica	3837	2495	65.02
+
+-- razonamiento:
+We have results. Need to ensure k-anonymity: groups with less than 5? All totals >5. Good.
+
+Now produce answer in Spanish, brief, with numbers.
+
+-- conclusion (paso 2):
+**Porcentaje de retención de los estudiantes nuevos del primer semestre de 2021, por nivel de formación**
+
+| Nivel de formación | Total de nuevos | Retenidos en el semestre siguiente | % de retención |
+|--------------------|-----------------|------------------------------------|----------------|
+| Especialización    | 776             | 567                                | 73.07 % |
+| Maestría           | 371             | 272                                | 73.32 % |
+| Profesional        | 23 408          | 18 467                             | 78.89 % |
+| Tecnológica        | 3 837           | 2 495                              | 65.02 % |
+
+Los porcentajes se obtuvieron contando a los estudiantes cuya primera matrícula fue en el semestre I de 2021 y verificando si tenían matrícula en el semestre II del mismo año, agrupando por el nivel de formación (`nivel_formacion`). Todas las cifras cumplen la regla de k‑anonimato (cada grupo tiene más de 5 estudiantes).
+TIEMPO_TOTAL_S: 10.9

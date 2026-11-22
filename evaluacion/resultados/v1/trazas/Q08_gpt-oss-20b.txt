@@ -1,0 +1,12 @@
+PREGUNTA (Q8): ¿Cuántos estudiantes distintos de estrato 1 o 2, según el estrato registrado en la matrícula, estuvieron matriculados en 2022?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:09:27-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes FROM v_matricula WHERE periodo_anio = 2022 AND estrato_norm IN (1,2);
+
+num_estudiantes
+122298
+
+-- conclusion (paso 2):
+En 2022, **122 298** estudiantes distintos con estrato 1 o 2 (según el estrato registrado en la matrícula) estuvieron matriculados.
+TIEMPO_TOTAL_S: 3.2

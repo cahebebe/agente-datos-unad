@@ -1,0 +1,54 @@
+PREGUNTA (Q24): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:12:37-05:00
+-- SQL [paso 1]:
+SELECT t.nivel_id, COUNT(*) AS total_new, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained FROM v_target_desercion_temprana t JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso=2020 AND t.semestre_ingreso=2 GROUP BY t.nivel_id;
+
+ERROR SQL: no such column: t.nivel_id
+
+-- SQL [paso 2]:
+SELECT m.nivel_id, COUNT(*) AS total_new, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained FROM v_target_desercion_temprana t JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso=2020 AND t.semestre_ingreso=2 GROUP BY m.nivel_id;
+
+nivel_id	total_new	retained
+2	16933	11020
+3	751	524
+4	1984	1233
+5	410	294
+
+-- SQL [paso 3]:
+SELECT n.nombre AS nivel, COUNT(*) AS total_new, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained FROM v_target_desercion_temprana t JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo JOIN nivel_formacion n ON n.nivel_id = m.nivel_id WHERE t.anio_ingreso=2020 AND t.semestre_ingreso=2 GROUP BY n.nombre;
+
+nivel	total_new	retained
+Especializacion	751	524
+Maestria	410	294
+Profesional	16933	11020
+Tecnologica	1984	1233
+
+-- SQL [paso 4]:
+SELECT n.nombre AS nivel, COUNT(*) AS total_new, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END)*100.0/COUNT(*),2) AS pct_retained FROM v_target_desercion_temprana t JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo JOIN nivel_formacion n ON n.nivel_id = m.nivel_id WHERE t.anio_ingreso=2020 AND t.semestre_ingreso=2 GROUP BY n.nombre;
+
+nivel	total_new	retained	pct_retained
+Especializacion	751	524	69.77
+Maestria	410	294	71.71
+Profesional	16933	11020	65.08
+Tecnologica	1984	1233	62.15
+
+-- razonamiento:
+Check k-anonymity: all groups >5. Good.
+
+Now produce answer in Spanish, brief, with numbers.
+
+
+
+-- conclusion (paso 5):
+**Porcentaje de retención de los estudiantes nuevos del segundo semestre de 2020, por nivel de formación**
+
+| Nivel de formación | Estudiantes nuevos | Retenidos en el semestre siguiente | % de retención |
+|--------------------|--------------------|------------------------------------|----------------|
+| Profesional        | 16 933 | 11 020 | **65.08 %** |
+| Especialización    | 751 | 524 | **69.77 %** |
+| Maestría           | 410 | 294 | **71.71 %** |
+| Tecnológica        | 1 984 | 1 233 | **62.15 %** |
+
+Los porcentajes se obtuvieron contando a los estudiantes cuya primera matrícula fue en el segundo semestre de 2020 y verificando si se matricularon en el semestre siguiente (2021‑I). Todos los grupos superan el umbral de 5 estudiantes, cumpliendo la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 17.8

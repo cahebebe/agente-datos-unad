@@ -1,0 +1,17 @@
+PREGUNTA (Q8): ¿Cuántos estudiantes distintos de estrato 1 o 2 estuvieron matriculados en 2022?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:04:46-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes FROM v_matricula WHERE periodo_anio = 2022 AND estrato_norm IN (1,2);
+
+num_estudiantes
+122298
+
+-- razonamiento:
+Answer: 122,298 students. Provide conclusion.
+
+-- conclusion (paso 2):
+En 2022, **122 298** estudiantes de estrato 1 o 2 estuvieron matriculados en la UNAD.  
+
+*Fuente utilizada:* la vista `v_matricula`, filtrada por `periodo_anio = 2022` y `estrato_norm IN (1,2)`, contando estudiantes distintos (`id_estudiante`).
+TIEMPO_TOTAL_S: 3.9

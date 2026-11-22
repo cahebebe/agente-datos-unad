@@ -1,0 +1,39 @@
+PREGUNTA (Q9): ¿Qué porcentaje de las encuestas de caracterización respondidas en 2025 corresponde a mujeres?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:14:38-05:00
+-- SQL [paso 1]:
+SELECT * FROM dim_sexo;
+
+sexo_id	codigo	nombre
+1	M	Masculino
+2	F	Femenino
+3	I	Intersexual
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total FROM v_caracterizacion WHERE periodo_anio = 2025;
+
+total
+449709
+
+-- SQL [paso 3]:
+SELECT COUNT(*) AS women FROM v_caracterizacion WHERE periodo_anio = 2025 AND sexo_norm = 'F';
+
+women
+259357
+
+-- SQL [paso 4]:
+SELECT ROUND(259357.0/449709*100,2) AS pct;
+
+pct
+57.67
+
+-- razonamiento:
+So about 57.67%. Need to ensure k-anonymity: group size >5. We have aggregated counts, fine. Provide conclusion.
+
+-- conclusion (paso 5):
+**Respuesta**
+
+En 2025 se registraron **449 709** encuestas de caracterización. De ese total, **259 357** fueron realizadas por estudiantes de sexo femenino, lo que representa aproximadamente **57,7 %** de todas las encuestas de ese año.
+
+*Fuente utilizada:* la vista `v_caracterizacion`, filtrada por `periodo_anio = 2025` y por el código de sexo `'F'` (femenino). No se reportan grupos con menos de 5 estudiantes, por lo que la respuesta cumple con la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 7.4

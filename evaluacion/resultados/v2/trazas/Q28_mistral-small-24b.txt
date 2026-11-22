@@ -1,0 +1,43 @@
+PREGUNTA (Q28): ¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2024 se matriculó en el semestre siguiente a su ingreso?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:05:34-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW v_ingreso_2024 AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2024 AND es_nuevo_confiable = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total_ingreso_2024, SUM(retencion) AS total_retencion FROM v_target_desercion_temprana WHERE anio_ingreso = 2024 AND es_nuevo_confiable = 1
+
+ERROR SQL: no such column: es_nuevo_confiable
+
+-- SQL [paso 3]:
+CREATE TEMP VIEW v_ingreso_2024 AS SELECT id_estudiante FROM v_target_desercion_secuencial WHERE anio = 2024 AND es_nuevo_confiable = 1
+
+ERROR SQL: view v_ingreso_2024 already exists
+
+-- conclusion (paso 4):
+Voy a corregir el error y proceder con la consulta correcta.
+
+1. Crearemos una vista temporal con los estudiantes que ingresaron por primera vez en 2024 utilizando la vista `v_target_desercion_secuencial`.
+2. Luego, calcularemos el porcentaje de retención para estos estudiantes.
+
+```sql
+CREATE TEMP VIEW v_ingreso_2024 AS
+SELECT id_estudiante
+FROM v_target_desercion_secuencial
+WHERE anio = 2024 AND es_nuevo_confiable = 1;
+```
+
+Ahora, calcularemos el porcentaje de retención:
+
+```sql
+SELECT
+    COUNT(*) AS total_ingreso_2024,
+    SUM(retencion) AS total_retencion
+FROM v_target_desercion_secuencial
+WHERE anio = 2024 AND es_nuevo_confiable = 1;
+```
+
+Voy a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 99.6

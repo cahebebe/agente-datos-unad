@@ -1,0 +1,34 @@
+PREGUNTA (Q8): ¿Cuántos estudiantes distintos de estrato 1 o 2, según el estrato registrado en la matrícula, estuvieron matriculados en 2022?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:14:33-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes FROM v_matricula WHERE periodo_anio = 2022 AND estrato_norm IN (1,2);
+
+num_estudiantes
+122298
+
+-- razonamiento:
+So 122,298 students. Need to ensure k-anonymity: group size >5, fine. Provide conclusion.
+
+-- conclusion (paso 2):
+**Respuesta**
+
+En el año 2022, **122 298 estudiantes** distintos con estrato 1 o 2 (según el estrato registrado en la matrícula) estuvieron matriculados en la UNAD.
+
+**Detalle de la consulta**
+
+- Se utilizó la vista `v_matricula`, que ya resuelve los dominios de estrato y otras dimensiones.
+- Se filtró por `periodo_anio = 2022` y por `estrato_norm IN (1,2)`.
+- Se contó el número de `id_estudiante` distintos.
+
+**Código SQL usado**
+
+```sql
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes
+FROM v_matricula
+WHERE periodo_anio = 2022
+  AND estrato_norm IN (1,2);
+```
+
+No se encontraron grupos con menos de 5 estudiantes, por lo que la respuesta cumple con la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 5.7

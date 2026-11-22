@@ -1,0 +1,33 @@
+PREGUNTA (Q30): ¿Cuántos de los estudiantes nuevos de 2025 respondieron la encuesta de caracterización ese mismo año?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:34:48-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta
+2031	16-01
+2032	16-02
+2033	08-03
+2034	16-04
+2035	16-05
+
+-- SQL [paso 2]:
+WITH first_period AS (
+  SELECT id_estudiante, MIN(periodo_id) AS first_period
+  FROM matricula
+  GROUP BY id_estudiante
+)
+SELECT COUNT(DISTINCT f.id_estudiante) AS count_new_2025_with_charac
+FROM first_period f
+JOIN caracterizacion c ON c.id_estudiante = f.id_estudiante AND c.periodo_id = f.first_period
+WHERE f.first_period IN (2031,2032,2033,2034,2035);
+
+count_new_2025_with_charac
+86355
+
+-- razonamiento:
+So 86,355 students. Need to ensure k-anonymity: group size >5, fine. Provide answer.
+
+-- conclusion (paso 3):
+**86 355** estudiantes que ingresaron a la UNAD por primera vez en 2025 (cualquier periodo de ese año) y que completaron la encuesta de caracterización durante el mismo año.
+TIEMPO_TOTAL_S: 8.9

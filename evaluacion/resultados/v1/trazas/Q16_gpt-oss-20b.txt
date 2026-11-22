@@ -1,0 +1,84 @@
+PREGUNTA (Q16): ¿Cuántos estudiantes distintos matriculados en 2025 son mujeres, cuántos hombres y cuántos intersexuales, y qué porcentaje representa cada grupo?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:11:04-05:00
+-- SQL [paso 1]:
+SELECT sx.nombre AS sexo, COUNT(DISTINCT m.id_estudiante) AS cnt
+FROM v_matricula m
+JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+WHERE m.periodo_anio = 2025
+GROUP BY sx.nombre
+ORDER BY sx.nombre;
+
+sexo	cnt
+Femenino	159554
+Intersexual	37
+Masculino	99041
+
+-- SQL [paso 2]:
+SELECT SUM(cnt) AS total FROM (
+SELECT COUNT(DISTINCT m.id_estudiante) AS cnt
+FROM v_matricula m
+WHERE m.periodo_anio = 2025
+GROUP BY m.sexo
+);
+
+total
+258879
+
+-- SQL [paso 3]:
+SELECT sx.nombre, COUNT(DISTINCT m.id_estudiante) AS cnt
+FROM v_matricula m
+LEFT JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+WHERE m.periodo_anio = 2025
+GROUP BY sx.nombre
+ORDER BY sx.nombre;
+
+nombre	cnt
+	247
+Femenino	159554
+Intersexual	37
+Masculino	99041
+
+-- SQL [paso 4]:
+SELECT sx.nombre, COUNT(DISTINCT m.id_estudiante) AS cnt
+FROM v_matricula m
+JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+WHERE m.periodo_anio = 2025
+GROUP BY sx.nombre;
+
+nombre	cnt
+Femenino	159554
+Intersexual	37
+Masculino	99041
+
+-- SQL [paso 5]:
+WITH counts AS (
+SELECT sx.nombre, COUNT(DISTINCT m.id_estudiante) AS cnt
+FROM v_matricula m
+JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+WHERE m.periodo_anio = 2025
+GROUP BY sx.nombre
+), total AS (SELECT SUM(cnt) AS total FROM counts)
+SELECT nombre,
+       cnt,
+       ROUND(100.0*cnt/total.total,2) AS pct
+FROM counts, total
+ORDER BY nombre;
+
+nombre	cnt	pct
+Femenino	159554	61.69
+Intersexual	37	0.01
+Masculino	99041	38.29
+
+-- conclusion (paso 6):
+En el año 2025, la matrícula de la UNAD incluyó a 258 879 estudiantes con sexo registrado.  
+Desglosando por género:
+
+| Género | Estudiantes | % del total |
+|--------|-------------|-------------|
+| Mujeres (Femenino) | 159 554 | 61.69 % |
+| Hombres (Masculino) | 99 041 | 38.29 % |
+| Intersexuales (Intersexual) | 37 | 0.01 % |
+
+Los 247 estudiantes con sexo nulo se excluyen del cálculo, ya que la pregunta se centra en los tres grupos de género definidos.
+TIEMPO_TOTAL_S: 14.1

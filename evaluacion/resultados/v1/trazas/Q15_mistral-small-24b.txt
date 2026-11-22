@@ -1,0 +1,15 @@
+PREGUNTA (Q15): ¿Cuántos estudiantes distintos matriculados en 2022 son mujeres, cuántos hombres y cuántos intersexuales?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:41:21-05:00
+-- SQL [paso 1]:
+SELECT sexo_norm, COUNT(DISTINCT id_estudiante) AS cantidad FROM v_matricula WHERE periodo_anio = 2022 GROUP BY sexo_norm
+
+sexo_norm	cantidad
+	288
+F	93161
+I	34
+M	65300
+
+-- conclusion (paso 2):
+En 2022, se matricularon 93,161 mujeres, 65,300 hombres y 34 estudiantes intersexuales.
+TIEMPO_TOTAL_S: 17.9

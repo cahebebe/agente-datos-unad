@@ -1,0 +1,12 @@
+PREGUNTA (Q5): ¿Cuántas escuelas académicas distintas aparecen en los registros de matrícula?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:37:23-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT escuela) AS num_escuelas FROM v_matricula
+
+num_escuelas
+7
+
+-- conclusion (paso 2):
+Hay 7 escuelas académicas distintas que aparecen en los registros de matrícula.
+TIEMPO_TOTAL_S: 11.5

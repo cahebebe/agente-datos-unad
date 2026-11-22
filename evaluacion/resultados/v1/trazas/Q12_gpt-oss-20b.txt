@@ -1,0 +1,105 @@
+PREGUNTA (Q12): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2020 en cada zona de la UNAD (zona de matrícula)?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:09:57-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2020 ORDER BY semestre;
+
+periodo_id	etiqueta	anio	semestre
+761	16-01	2020	1
+762	16-02	2020	1
+763	08-03	2020	1
+764	16-04	2020	2
+765	08-05	2020	2
+766	16-06	2020	2
+
+-- SQL [paso 2]:
+WITH first_period AS (
+  SELECT id_estudiante, MIN(periodo_id) AS first_period_id
+  FROM matricula
+  GROUP BY id_estudiante
+)
+SELECT v.zona_codigo, v.zona_nombre, COUNT(*) AS num_estudiantes
+FROM first_period fp
+JOIN v_matricula v ON v.id_estudiante = fp.id_estudiante
+WHERE fp.first_period_id IN (761,762,763,764,765,766)
+GROUP BY v.zona_codigo, v.zona_nombre
+ORDER BY num_estudiantes DESC;
+
+ERROR SQL: no such column: v.zona_nombre
+
+-- SQL [paso 3]:
+PRAGMA table_info(v_matricula);
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- SQL [paso 4]:
+SELECT * FROM v_matricula LIMIT 1;
+
+matricula_id	id_estudiante	periodo_id	periodo_etiqueta	periodo_anio	periodo_semestre	periodo_tipo	nivel	edad	sexo	sexo_norm	sexo_nombre	estrato_social	estrato_norm	zona_residencia	zona_residencia_nombre	escuela	escuela_codigo	programa	programa_carrera	programa_detalle	zona	zona_codigo	centro	centro_nombre	departamento_residencia	departamento_residencia_nombre	municipio_residencia	municipio_residencia_nombre
+1	4261	1141	16-01	2022	1	Ordinario	Especializacion	38	1	M	Masculino	0	0			1	ECACEN	1	ESPECIALIZACION EN GESTION DE PROYECTOS	(RESOLUCIÓN 987)	3	ZCBC	1	JOSE ACEVEDO Y GOMEZ	1	BOGOTA	1	BOGOTA D.C.
+
+-- SQL [paso 5]:
+WITH first_period AS (
+  SELECT id_estudiante, MIN(periodo_id) AS first_period_id
+  FROM matricula
+  GROUP BY id_estudiante
+)
+SELECT dm.valor AS zona_nombre, COUNT(*) AS num_estudiantes
+FROM first_period fp
+JOIN v_matricula v ON v.id_estudiante = fp.id_estudiante
+JOIN dim_zona_matricula dm ON dm.id = v.zona
+WHERE fp.first_period_id IN (761,762,763,764,765,766)
+GROUP BY dm.valor
+ORDER BY num_estudiantes DESC;
+
+ERROR SQL: no such column: dm.valor
+
+-- SQL [paso 6]:
+SELECT * FROM dim_zona_matricula LIMIT 1;
+
+id	codigo
+1	ZAO
+
+-- SQL [paso 7]:
+WITH first_period AS (
+  SELECT id_estudiante, MIN(periodo_id) AS first_period_id
+  FROM matricula
+  GROUP BY id_estudiante
+)
+SELECT v.zona_codigo, COUNT(*) AS num_estudiantes
+FROM first_period fp
+JOIN v_matricula v ON v.id_estudiante = fp.id_estudiante
+WHERE fp.first_period_id IN (761,762,763,764,765,766)
+GROUP BY v.zona_codigo
+ORDER BY num_estudiantes DESC;
+
+zona_codigo	num_estudiantes
+ZCBC	77378
+ZCAR	50414
+ZCSUR	40114
+ZSUR	37480
+ZOCC	34953
+ZCORI	29093
+ZCBOY	28710
+ZAO	23955
+	6
+
+-- razonamiento:
+We have 6 zones. Provide counts. Ensure k-anonymity: all groups >5. Good. Provide answer in Spanish.
+
+-- conclusion (paso 8):
+**Estudiantes nuevos que ingresaron a la UNAD en 2020, agrupados por zona de matrícula**
+
+| Zona de matrícula | Estudiantes nuevos (2020) |
+|-------------------|---------------------------|
+| ZCBC | 77 378 |
+| ZCAR | 50 414 |
+| ZCSUR | 40 114 |
+| ZSUR | 37 480 |
+| ZOCC | 34 953 |
+| ZCORI | 29 093 |
+| ZCBOY | 28 710 |
+| ZAO | 23 955 |
+
+*Todas las zonas tienen al menos 5 estudiantes, cumpliendo la regla de k‑anonimato.*
+TIEMPO_TOTAL_S: 17.0

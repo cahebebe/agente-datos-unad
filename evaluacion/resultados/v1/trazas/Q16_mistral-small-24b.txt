@@ -1,0 +1,39 @@
+PREGUNTA (Q16): ¿Cuántos estudiantes distintos matriculados en 2025 son mujeres, cuántos hombres y cuántos intersexuales, y qué porcentaje representa cada grupo?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:41:39-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW estudiantes_2025 AS SELECT DISTINCT id_estudiante FROM v_matricula WHERE periodo_anio = 2025
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT sexo_norm, COUNT(*) AS cantidad FROM estudiantes_2025 JOIN dim_sexo ON dim_sexo.sexo_id = estudiantes_2025.sexo GROUP BY sexo_norm
+
+ERROR SQL: no such column: sexo_norm
+
+-- SQL [paso 3]:
+PRAGMA table_info(v_matricula)
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- conclusion (paso 4):
+Voy a crear una vista temporal que incluya la columna `sexo_norm` y luego realizar la consulta para obtener los conteos de estudiantes por género.
+
+```sql
+CREATE TEMP VIEW estudiantes_2025 AS
+SELECT DISTINCT m.id_estudiante, s.codigo AS sexo_norm
+FROM v_matricula m
+JOIN dim_sexo s ON s.sexo_id = m.sexo
+WHERE m.periodo_anio = 2025;
+```
+
+Ahora, realizaremos la consulta para obtener los conteos de estudiantes por género.
+
+```sql
+SELECT sexo_norm, COUNT(*) AS cantidad
+FROM estudiantes_2025
+GROUP BY sexo_norm;
+```
+
+Voy a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 73.1

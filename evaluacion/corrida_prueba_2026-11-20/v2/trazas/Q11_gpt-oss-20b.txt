@@ -1,0 +1,29 @@
+PREGUNTA (Q11): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2025 en cada zona?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:05:03-05:00
+-- SQL [paso 1]:
+SELECT m.zona_residencia, zr.valor AS zona_nombre, COUNT(*) AS num_estudiantes
+FROM v_target_desercion_temprana t
+JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo
+JOIN dim_zona_residencia zr ON zr.id = m.zona_residencia
+WHERE t.anio_ingreso = 2025
+GROUP BY m.zona_residencia, zr.valor
+ORDER BY num_estudiantes DESC;
+
+zona_residencia	zona_nombre	num_estudiantes
+1	Urbana	62130
+2	Rural	19060
+
+-- razonamiento:
+We have counts: Urbana 62,130; Rural 19,060. Need to check if any group <5? No. So answer. Provide conclusion.
+
+-- conclusion (paso 2):
+**Estudiantes nuevos que ingresaron a la UNAD en 2025, desglosados por zona de residencia**
+
+| Zona de residencia | Estudiantes nuevos |
+|---------------------|--------------------|
+| Urbana | 62 130 |
+| Rural  | 19 060 |
+
+*Fuente utilizada:* la vista `v_target_desercion_temprana` (identifica a los estudiantes que ingresan por primera vez) combinada con `v_matricula` para obtener la zona de residencia. Se filtró por `anio_ingreso = 2025` y se agruparon los resultados por la zona. No hubo grupos con menos de 5 estudiantes, por lo que no se aplicó ninguna agregación adicional.
+TIEMPO_TOTAL_S: 6.5

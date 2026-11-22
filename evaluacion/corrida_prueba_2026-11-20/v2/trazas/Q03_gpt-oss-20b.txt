@@ -1,0 +1,16 @@
+PREGUNTA (Q3): ¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2021?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:04:28-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes FROM v_matricula WHERE periodo_anio = 2021;
+
+num_estudiantes
+133818
+
+-- razonamiento:
+So 133,818 distinct students. Need to ensure no duplicates across multiple matriculas same student same year. Count distinct id_estudiante. Good. Provide answer.
+
+-- conclusion (paso 2):
+En 2021, **133 818 estudiantes distintos** estuvieron matriculados en la UNAD.  
+Esta cifra se obtuvo contando los identificadores únicos de estudiante (`id_estudiante`) en la vista `v_matricula` filtrada por el año 2021.
+TIEMPO_TOTAL_S: 3.6

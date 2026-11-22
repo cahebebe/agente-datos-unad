@@ -1,0 +1,12 @@
+PREGUNTA (Q3): ¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2021?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:36:53-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2021
+
+COUNT(DISTINCT id_estudiante)
+133818
+
+-- conclusion (paso 2):
+Durante el año 2021, 133,818 estudiantes distintos estuvieron matriculados en la UNAD.
+TIEMPO_TOTAL_S: 14.8

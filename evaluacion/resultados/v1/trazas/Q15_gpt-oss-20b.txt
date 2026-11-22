@@ -1,0 +1,25 @@
+PREGUNTA (Q15): ¿Cuántos estudiantes distintos matriculados en 2022 son mujeres, cuántos hombres y cuántos intersexuales?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:11:00-05:00
+-- SQL [paso 1]:
+SELECT sx.codigo AS sexo, COUNT(DISTINCT m.id_estudiante) AS cnt
+FROM matricula m
+JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+JOIN periodo p ON p.periodo_id = m.periodo_id
+WHERE p.anio = 2022
+GROUP BY sx.codigo
+ORDER BY sx.codigo;
+
+sexo	cnt
+F	93161
+I	34
+M	65300
+
+-- conclusion (paso 2):
+En el año 2022, la matrícula de la UNAD incluyó a 1 589 95 estudiantes con datos de género disponibles.  
+- **Mujeres (F)**: 93 161 estudiantes  
+- **Hombres (M)**: 65 300 estudiantes  
+- **Intersexuales (I)**: 34 estudiantes  
+
+Estos valores corresponden a la cantidad de identificadores de estudiante distintos que aparecen en la tabla de matrícula para el periodo 2022.
+TIEMPO_TOTAL_S: 4.1

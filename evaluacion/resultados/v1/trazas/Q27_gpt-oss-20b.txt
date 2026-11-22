@@ -1,0 +1,52 @@
+PREGUNTA (Q27): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2022 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:34:18-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2022 AND semestre=1;
+
+periodo_id	etiqueta	anio	semestre
+1141	16-01	2022	1
+1142	16-02	2022	1
+1143	08-03	2022	1
+
+-- SQL [paso 2]:
+SELECT COUNT(*) FROM v_target_desercion_temprana WHERE anio_ingreso=2022 AND semestre_ingreso=1;
+
+COUNT(*)
+29674
+
+-- SQL [paso 3]:
+SELECT m.nivel, COUNT(*) AS total, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained FROM v_target_desercion_temprana t JOIN v_matricula m ON t.id_estudiante=m.id_estudiante AND t.primer_periodo=m.periodo_id WHERE t.anio_ingreso=2022 AND t.semestre_ingreso=1 GROUP BY m.nivel ORDER BY total DESC;
+
+nivel	total	retained
+Profesional	24404	16155
+Tecnologica	4274	2336
+Especializacion	714	537
+Maestria	286	208
+
+-- SQL [paso 4]:
+SELECT m.nivel, COUNT(*) AS total, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct FROM v_target_desercion_temprana t JOIN v_matricula m ON t.id_estudiante=m.id_estudiante AND t.primer_periodo=m.periodo_id WHERE t.anio_ingreso=2022 AND t.semestre_ingreso=1 GROUP BY m.nivel ORDER BY total DESC;
+
+nivel	total	retained	pct
+Profesional	24404	16155	66.2
+Tecnologica	4274	2336	54.66
+Especializacion	714	537	75.21
+Maestria	286	208	72.73
+
+-- razonamiento:
+Check k-anonymity: all groups have >5. Good.
+
+Now produce answer in Spanish: "El 66.2% de los nuevos estudiantes de primer semestre 2022 que se matricularon en nivel profesional se matricularon en el semestre siguiente; 54.66% en tecnológico; 75.21% en especialización; 72.73% en maestría." Provide numbers.
+
+-- conclusion (paso 5):
+**Porcentaje de retención (matriculación en el semestre siguiente) de los estudiantes nuevos que ingresaron en el primer semestre de 2022, desglosado por nivel de formación**
+
+| Nivel de formación | Total de nuevos estudiantes | Se matricularon en el semestre siguiente | % de retención |
+|--------------------|-----------------------------|------------------------------------------|----------------|
+| Profesional        | 24 404                     | 16 155                                   | **66.2 %** |
+| Tecnológica        | 4 274                      | 2 336                                    | **54.66 %** |
+| Especialización    | 714                        | 537                                      | **75.21 %** |
+| Maestría           | 286                        | 208                                      | **72.73 %** |
+
+*Los cálculos se realizaron sobre la vista `v_target_desercion_temprana`, filtrando a los estudiantes cuyo primer periodo fue el primer semestre de 2022 (periodos 1141, 1142, 1143). Se unió con `v_matricula` para obtener el nivel de formación y se contó la retención (campo `retencion` = 1 cuando el estudiante volvió a matricularse en el semestre siguiente). Todos los grupos superan el umbral de 5 estudiantes, cumpliendo la regla de k‑anonimato.*
+TIEMPO_TOTAL_S: 18.7

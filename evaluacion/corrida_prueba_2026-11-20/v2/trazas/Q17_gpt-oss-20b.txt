@@ -1,0 +1,68 @@
+PREGUNTA (Q17): ¿Qué porcentaje de los estudiantes caracterizados en 2025 reside en zona urbana y qué porcentaje en zona rural?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:06:01-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta	anio	semestre
+2031	16-01	2025	1
+2032	16-02	2025	1
+2033	08-03	2025	1
+2034	16-04	2025	2
+2035	16-05	2025	2
+
+-- SQL [paso 2]:
+SELECT id, valor FROM dim_zona_residencia;
+
+id	valor
+1	Urbana
+2	Rural
+
+-- SQL [paso 3]:
+SELECT e.zona_de_residencia, COUNT(DISTINCT e.id_estudiante) AS cnt
+FROM encuesta_respuesta e
+WHERE e.periodo_id IN (2031,2032,2033,2034,2035)
+GROUP BY e.zona_de_residencia;
+
+zona_de_residencia	cnt
+1	68140
+2	21439
+
+-- SQL [paso 4]:
+SELECT SUM(cnt) AS total FROM (
+SELECT e.zona_de_residencia, COUNT(DISTINCT e.id_estudiante) AS cnt
+FROM encuesta_respuesta e
+WHERE e.periodo_id IN (2031,2032,2033,2034,2035)
+GROUP BY e.zona_de_residencia
+);
+
+total
+89579
+
+-- SQL [paso 5]:
+SELECT 68140.0/89579 AS urban_pct, 21439.0/89579 AS rural_pct;
+
+urban_pct	rural_pct
+0.760669353308253	0.23933064669174695
+
+-- razonamiento:
+So urban ~76.07%, rural ~23.93%. Need to ensure k-anonymity: groups with less than 5? Not relevant. Provide answer in Spanish. Also mention that we used encuesta_respuesta for 2025 period IDs. Provide percentages.
+
+-- conclusion (paso 6):
+Para los estudiantes que respondieron la encuesta en el año **2025** (periodos 2031‑2035) se obtuvieron los siguientes totales por zona de residencia:
+
+| Zona | Estudiantes caracterizados |
+|------|-----------------------------|
+| Urbana | 68 140 |
+| Rural  | 21 439 |
+| **Total** | 89 579 |
+
+Calculando los porcentajes sobre el total:
+
+- **Zona urbana**: \( \frac{68 140}{89 579} \approx 0.7607 \) → **76.1 %**  
+- **Zona rural**: \( \frac{21 439}{89 579} \approx 0.2393 \) → **23.9 %**
+
+**Conclusión**  
+En 2025, aproximadamente **76 %** de los estudiantes caracterizados vivían en zona urbana y **24 %** en zona rural.  
+(Se utilizó la vista `v_encuesta`/tabla `encuesta_respuesta` filtrando por los periodos de 2025 y se contó a cada estudiante una sola vez por zona.)
+TIEMPO_TOTAL_S: 14.4

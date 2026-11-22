@@ -1,0 +1,42 @@
+PREGUNTA (Q16): ¿Cuántos estudiantes distintos matriculados en 2025 son mujeres, cuántos hombres y cuántos intersexuales, y qué porcentaje representa cada grupo?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:05:52-05:00
+-- SQL [paso 1]:
+SELECT sx.nombre AS sexo_nombre, COUNT(DISTINCT m.id_estudiante) AS num_estudiantes
+FROM v_matricula m
+JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+WHERE m.periodo_anio = 2025
+GROUP BY sx.nombre
+ORDER BY sx.nombre;
+
+sexo_nombre	num_estudiantes
+Femenino	159554
+Intersexual	37
+Masculino	99041
+
+-- SQL [paso 2]:
+SELECT 159554.0/258632 AS pct_fem, 99041.0/258632 AS pct_mas, 37.0/258632 AS pct_int;
+
+pct_fem	pct_mas	pct_int
+0.6169151535772835	0.3829417860125584	0.0001430604101580624
+
+-- razonamiento:
+Convert to percentages: 61.69%, 38.29%, 0.01%. Round to two decimals: 61.69%, 38.29%, 0.01%.
+
+But we must ensure k-anonymity: groups with less than 5 students should be aggregated. Intersex group has 37 >5, so fine. All groups >5.
+
+We should mention that we used v_matricula view. Provide conclusion.
+
+-- conclusion (paso 3):
+**Estudiantes matriculados en 2025 (por sexo)**  
+
+| Sexo | Estudiantes | % del total |
+|------|-------------|-------------|
+| Femenino | 159 554 | 61.69 % |
+| Masculino | 99 041 | 38.29 % |
+| Intersexual | 37 | 0.01 % |
+
+**Total de estudiantes distintos**: 258 632  
+
+*Fuente*: vista `v_matricula`, filtrada por `periodo_anio = 2025` y agrupada por `sexo_norm`. Los porcentajes se calcularon sobre el total de estudiantes distintos en ese año. No se reportan grupos con menos de 5 estudiantes, por lo que la respuesta cumple la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 8.6

@@ -1,0 +1,36 @@
+PREGUNTA (Q30): ¿Cuántos de los estudiantes nuevos de 2025 respondieron la encuesta de caracterización ese mismo año?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:07:46-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2025 AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2025 AND es_nuevo_confiable = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) FROM v_encuesta WHERE id_estudiante IN (SELECT id_estudiante FROM nuevos_2025) AND periodo_anio = 2025
+
+ERROR SQL: no such column: es_nuevo_confiable
+
+-- conclusion (paso 3):
+Parece que la columna `es_nuevo_confiable` no existe en la vista `v_target_desercion_temprana`. Vamos a corregir esto y verificar la consulta nuevamente.
+
+Primero, vamos a crear una vista temporal con los estudiantes nuevos de 2025 sin usar la columna `es_nuevo_confiable`.
+
+```sql
+CREATE TEMP VIEW nuevos_2025 AS
+SELECT id_estudiante
+FROM v_target_desercion_temprana
+WHERE anio_ingreso = 2025;
+```
+
+Luego, vamos a contar cuántos de estos estudiantes respondieron la encuesta de caracterización en 2025.
+
+```sql
+SELECT COUNT(*)
+FROM v_encuesta
+WHERE id_estudiante IN (SELECT id_estudiante FROM nuevos_2025)
+  AND periodo_anio = 2025;
+```
+
+Voy a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 64.3

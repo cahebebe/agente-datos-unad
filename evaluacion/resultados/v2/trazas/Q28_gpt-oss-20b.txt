@@ -1,0 +1,33 @@
+PREGUNTA (Q28): ¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2024 se matriculó en el semestre siguiente a su ingreso?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:31:43-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) AS total, SUM(CASE WHEN retencion=1 THEN 1 ELSE 0 END) AS retained FROM v_target_desercion_temprana WHERE anio_ingreso=2024;
+
+total	retained
+72444	55417
+
+-- SQL [paso 2]:
+SELECT 55417.0/72444 AS pct;
+
+pct
+0.7649632819833251
+
+-- razonamiento:
+So about 76.5%. Let's round to one decimal: 76.5%. Provide conclusion.
+
+Check if any k-anonymity issue: we are reporting aggregated cohort, fine.
+
+We should mention that we used v_target_desercion_temprana, which already excludes 2019. Also mention that the retention is defined as matriculation in the next semester.
+
+Let's produce final answer.
+
+-- conclusion (paso 3):
+**Retención de la cohorte 2024**
+
+- **Total de estudiantes que ingresaron por primera vez en 2024:** 72 444  
+- **Estudiantes que se matricularon en el semestre siguiente a su ingreso:** 55 417  
+- **Porcentaje de retención:** **76.5 %** (55 417 / 72 444 ≈ 0.7649)
+
+**Fuente utilizada:** `v_target_desercion_temprana`, que ya filtra la censura por izquierda y define la retención como la matrícula en el semestre inmediatamente posterior al primer semestre de ingreso. No se reportan grupos con menos de 5 estudiantes, ya que la cifra corresponde a la cohorte completa.
+TIEMPO_TOTAL_S: 8.8

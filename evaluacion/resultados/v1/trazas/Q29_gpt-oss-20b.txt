@@ -1,0 +1,23 @@
+PREGUNTA (Q29): ¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2025 se matriculó en el semestre siguiente a su ingreso?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:34:42-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE anio_ingreso=2025;
+
+total	retained
+88629	73874
+
+-- SQL [paso 2]:
+SELECT 73874.0/88629 AS pct;
+
+pct
+0.8335195026458608
+
+-- razonamiento:
+So about 83.35%. Round to maybe 83.3%. Provide answer.
+
+-- conclusion (paso 3):
+**83.3 %** de los estudiantes que ingresaron por primera vez en 2025 se matricularon en el semestre siguiente a su ingreso.  
+
+(En total, 88 629 estudiantes ingresaron en 2025 y 73 874 de ellos (≈ 83 % ) continuaron en el semestre inmediato.)
+TIEMPO_TOTAL_S: 5.1

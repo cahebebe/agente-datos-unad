@@ -1,0 +1,12 @@
+PREGUNTA (Q4): ¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2023?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:36:22-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2023
+
+COUNT(DISTINCT id_estudiante)
+182176
+
+-- conclusion (paso 2):
+Durante el año 2023, 182,176 estudiantes distintos estuvieron matriculados en la UNAD.
+TIEMPO_TOTAL_S: 14.4

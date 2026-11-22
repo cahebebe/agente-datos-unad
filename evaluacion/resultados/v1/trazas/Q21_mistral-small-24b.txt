@@ -1,0 +1,24 @@
+PREGUNTA (Q21): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:46:51-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2020 AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 1 AND es_nuevo_confiable = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total_nuevos_2020 FROM nuevos_2020
+
+ERROR SQL: no such column: es_nuevo_confiable
+
+-- conclusion (paso 3):
+Parece que la columna `es_nuevo_confiable` no existe en la vista `v_target_desercion_temprana`. Vamos a verificar la estructura de la vista para asegurarnos de que estamos utilizando las columnas correctas.
+
+Primero, vamos a listar las columnas de la vista `v_target_desercion_temprana`:
+
+```sql
+PRAGMA table_info(v_target_desercion_temprana);
+```
+
+Luego, vamos a ajustar la consulta para contar el número de estudiantes nuevos en el primer semestre de 2020 y verificar si se matricularon en el semestre siguiente.
+TIEMPO_TOTAL_S: 47.8

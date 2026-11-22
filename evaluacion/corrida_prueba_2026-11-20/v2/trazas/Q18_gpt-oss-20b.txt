@@ -1,0 +1,36 @@
+PREGUNTA (Q18): ¿Cuántos estudiantes caracterizados en 2025 se reconocen como afrocolombianos y cuántos como indígenas?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:06:15-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS cnt_afro FROM encuesta_respuesta e JOIN periodo p ON e.periodo_id=p.periodo_id WHERE p.anio=2025 AND e.afrocolombiano=1;
+
+cnt_afro
+8845
+
+-- SQL [paso 2]:
+SELECT COUNT(DISTINCT id_estudiante) AS cnt_indig FROM encuesta_respuesta e JOIN periodo p ON e.periodo_id=p.periodo_id WHERE p.anio=2025 AND e.indigena=1;
+
+cnt_indig
+406
+
+-- razonamiento:
+So 8,845 afrocolombianos, 406 indígenas. Need to ensure k-anonymity: both >5, fine.
+
+We should double-check that we didn't double count students who answered multiple times in 2025? The survey likely one per period. But we used distinct id_estudiante, so fine.
+
+We should also check if there are any students who answered both afrocolombiano and indígena? That might be possible but we are giving separate counts. The question didn't ask for overlap.
+
+We should provide answer in Spanish, brief, with numbers. Also mention that counts are from v_encuesta (survey) for 2025. Provide source view. Also note that counts are distinct students. Provide numbers.
+
+Let's produce final answer.
+
+-- conclusion (paso 3):
+En el año 2025, según la encuesta de caracterización (vista `v_encuesta`), se registraron:
+
+| Grupo | Estudiantes que se identificaron |
+|-------|----------------------------------|
+| Afrocolombianos | **8 845** |
+| Indígenas | **406** |
+
+Estos valores corresponden a estudiantes distintos que respondieron la encuesta en 2025 y marcaron la casilla “afrocolombiano” o “indígena” (campo `afrocolombiano` y `indigena` en `encuesta_respuesta`). Ambos grupos superan el umbral de k‑anonimato (≥ 5), por lo que la información es segura para reportar.
+TIEMPO_TOTAL_S: 13.7

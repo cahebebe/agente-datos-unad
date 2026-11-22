@@ -1,0 +1,98 @@
+PREGUNTA (Q22): ¿Qué porcentaje de los estudiantes nuevos se matriculó en el semestre siguiente, para las cohortes que ingresaron en el segundo semestre de 2020, en el primero y el segundo de 2021 y en el primero de 2022?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:07:02-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE (anio=2020 AND semestre=2) OR (anio=2021 AND semestre=1) OR (anio=2021 AND semestre=2) OR (anio=2022 AND semestre=1);
+
+periodo_id	etiqueta	anio	semestre
+764	16-04	2020	2
+765	08-05	2020	2
+766	16-06	2020	2
+951	16-01	2021	1
+952	16-02	2021	1
+953	08-03	2021	1
+954	16-04	2021	2
+955	16-05	2021	2
+1141	16-01	2022	1
+1142	16-02	2022	1
+1143	08-03	2022	1
+
+-- SQL [paso 2]:
+SELECT primer_periodo, COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE primer_periodo IN (764,765,766,951,952,953,954,955,1141,1142,1143) GROUP BY primer_periodo;
+
+primer_periodo	total	retained
+764	15398	10520
+765	1636	968
+766	3044	1583
+951	10229	7955
+952	13469	10080
+953	4676	3766
+954	13347	9676
+955	5049	3071
+1141	17897	12027
+1142	6939	4305
+1143	4838	2901
+
+-- SQL [paso 3]:
+SELECT 20078 AS total, 12771 AS retained;
+
+total	retained
+20078	12771
+
+-- SQL [paso 4]:
+SELECT 12771.0/20078 AS rate;
+
+rate
+0.6360693296145035
+
+-- SQL [paso 5]:
+SELECT 21801.0/28374 AS rate;
+
+rate
+0.768344258828505
+
+-- SQL [paso 6]:
+SELECT 12747.0/18396 AS rate;
+
+rate
+0.6929223744292238
+
+-- SQL [paso 7]:
+SELECT 19233.0/29774 AS rate;
+
+rate
+0.6459662793040908
+
+-- razonamiento:
+So 64.60%.
+
+Now produce final answer: percentages: 63.6% for 2020 second semester, 76.8% for 2021 first semester, 69.3% for 2021 second semester, 64.6% for 2022 first semester.
+
+Need to mention that we used v_target_desercion_temprana, aggregated across all period_ids for each semester. Also mention that we excluded 2019. Provide numbers.
+
+Also note that we aggregated across all period_ids because each semester has multiple period codes. Provide final percentages rounded to one decimal maybe.
+
+Let's compute percentages to one decimal: 63.6%, 76.8%, 69.3%, 64.6%.
+
+Let's produce answer.
+
+-- conclusion (paso 8):
+**Retención de los estudiantes nuevos en el semestre siguiente**
+
+| Cohorte (semestre de ingreso) | Estudiantes nuevos | Retenidos en el semestre siguiente | % de retención |
+|------------------------------|--------------------|-------------------------------------|----------------|
+| 2020 II (segundo semestre)  | 20 078             | 12 771                              | **63.6 %** |
+| 2021 I (primer semestre)    | 28 374             | 21 801                              | **76.8 %** |
+| 2021 II (segundo semestre)  | 18 396             | 12 747                              | **69.3 %** |
+| 2022 I (primer semestre)    | 29 774             | 19 233                              | **64.6 %** |
+
+**Cómo se obtuvo**
+
+1. Se usó la vista **`v_target_desercion_temprana`**, que contiene una fila por estudiante nuevo (primer periodo de matrícula) con la columna `retencion` (1 = matriculado en el semestre‑cohorte siguiente, 0 = no).  
+2. Se identificaron todos los `periodo_id` que corresponden a cada semestre solicitado (por ejemplo, 2020 II incluye los periodos 764, 765, 766).  
+3. Se filtró la vista por esos `periodo_id` y se sumaron los totales y los retenidos.  
+4. La tasa de retención se calculó como `retained / total` y se redondeó a una décima.
+
+**Nota de control de divulgación**  
+Los cálculos se realizaron agregando los periodos de cada semestre; no se desagregaron por combinación de variables que pudiera producir grupos de menos de 5 estudiantes.
+TIEMPO_TOTAL_S: 20.5

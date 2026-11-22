@@ -1,0 +1,27 @@
+PREGUNTA (Q14): En las encuestas de caracterización de 2024, ¿cuántos estudiantes manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana) en cada periodo académico?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:40:22-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_encuestas_2024 AS SELECT e.id_estudiante, e.periodo_id, e.el_lugar_donde_reside_cuenta_con_servicio_de_int FROM v_encuesta e WHERE e.periodo_anio = 2024 AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT p.etiqueta AS periodo, COUNT(*) AS estudiantes_sin_internet FROM temp_encuestas_2024 e JOIN periodo p ON p.periodo_id = e.periodo_id GROUP BY p.etiqueta ORDER BY p.etiqueta
+
+periodo	estudiantes_sin_internet
+08-03	2543
+16-01	20799
+16-02	8173
+16-04	21043
+16-05	1992
+
+-- conclusion (paso 3):
+En las encuestas de caracterización de 2024, los estudiantes que manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana) en cada periodo académico fueron:
+
+- 08-03: 2,543 estudiantes
+- 16-01: 20,799 estudiantes
+- 16-02: 8,173 estudiantes
+- 16-04: 21,043 estudiantes
+- 16-05: 1,992 estudiantes
+TIEMPO_TOTAL_S: 59.5

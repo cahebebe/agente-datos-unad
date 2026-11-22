@@ -1,0 +1,47 @@
+PREGUNTA (Q27): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2022 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-21T00:10:58-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_estudiantes_2022 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2022 AND semestre_ingreso = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT n.nivel, COUNT(*) AS total_estudiantes, SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion, (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion FROM v_target_desercion_temprana t JOIN temp_estudiantes_2022 e ON t.id_estudiante = e.id_estudiante AND t.primer_periodo = e.periodo_id JOIN nivel_formacion n ON t.nivel_id = n.nivel_id GROUP BY n.nivel ORDER BY n.nivel
+
+ERROR SQL: no such column: periodo_id
+
+-- conclusion (paso 3):
+Parece que hubo un error en la consulta SQL debido a una columna que no existe. Vamos a corregir esto y volver a intentar.
+
+Primero, crearemos una vista temporal con los estudiantes nuevos del primer semestre de 2022. Luego, realizaremos la consulta para obtener el porcentaje de retención por nivel de formación.
+
+```sql
+CREATE TEMP VIEW temp_estudiantes_2022 AS
+SELECT id_estudiante, primer_periodo
+FROM v_target_desercion_temprana
+WHERE anio_ingreso = 2022 AND semestre_ingreso = 1;
+```
+
+Ahora, realizaremos la consulta para obtener el porcentaje de retención por nivel de formación:
+
+```sql
+SELECT
+    n.nivel,
+    COUNT(*) AS total_estudiantes,
+    SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion,
+    (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion
+FROM
+    v_target_desercion_temprana t
+JOIN
+    temp_estudiantes_2022 e ON t.id_estudiante = e.id_estudiante AND t.primer_periodo = e.primer_periodo
+JOIN
+    nivel_formacion n ON t.nivel_id = n.nivel_id
+GROUP BY
+    n.nivel
+ORDER BY
+    n.nivel;
+```
+
+Vamos a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 113.8

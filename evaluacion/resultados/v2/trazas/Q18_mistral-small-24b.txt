@@ -1,0 +1,23 @@
+PREGUNTA (Q18): ¿Cuántos de los estudiantes que respondieron la encuesta de caracterización en 2025 se reconocen como afrocolombianos y cuántos como indígenas?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:46:36-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_encuesta_2025 AS SELECT id_estudiante, afrocolombiano, indigena FROM v_encuesta WHERE periodo_anio = 2025 AND afrocolombiano IS NOT NULL AND indigena IS NOT NULL
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS afrocolombianos, SUM(afrocolombiano) AS afrocolombianos_afirmativos FROM temp_encuesta_2025
+
+afrocolombianos	afrocolombianos_afirmativos
+89580	8845
+
+-- SQL [paso 3]:
+SELECT COUNT(*) AS indígenas, SUM(indigena) AS indígenas_afirmativos FROM temp_encuesta_2025
+
+indígenas	indígenas_afirmativos
+89580	249141
+
+-- conclusion (paso 4):
+En 2025, de los estudiantes que respondieron la encuesta de caracterización, 89,580 se reconocen como afrocolombianos y 249,141 como indígenas.
+TIEMPO_TOTAL_S: 46.3

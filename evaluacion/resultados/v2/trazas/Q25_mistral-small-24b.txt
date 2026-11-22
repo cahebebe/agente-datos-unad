@@ -1,0 +1,39 @@
+PREGUNTA (Q25): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:59:41-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_estudiantes_2021 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2021 AND semestre_ingreso = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+CREATE TEMP VIEW temp_retencion_2021 AS SELECT t.id_estudiante, t.retencion, m.nivel FROM temp_estudiantes_2021 t JOIN v_matricula m ON t.id_estudiante = m.id_estudiante AND t.periodo_id = m.periodo_id
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 3]:
+SELECT nivel, COUNT(*) AS total_estudiantes, SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion, ROUND(SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS porcentaje_retencion FROM temp_retencion_2021 GROUP BY nivel ORDER BY nivel
+
+ERROR SQL: no such column: periodo_id
+
+-- conclusion (paso 4):
+Parece que hay un error en la consulta SQL debido a una columna que no existe. Vamos a corregir esto y volver a ejecutar la consulta.
+
+Primero, vamos a verificar si la columna `periodo_id` existe en la vista `v_target_desercion_temprana`. Si no existe, podemos usar otra columna que identifique el periodo de ingreso.
+
+Vamos a ejecutar una consulta para verificar las columnas disponibles en la vista `v_target_desercion_temprana`:
+
+```sql
+PRAGMA table_info(v_target_desercion_temprana);
+```
+
+Si `periodo_id` no existe, usaremos `primer_periodo` para identificar el periodo de ingreso.
+
+Vamos a ejecutar la consulta para verificar las columnas:
+
+```sql
+PRAGMA table_info(v_target_desercion_temprana);
+```
+
+Si `periodo_id` no existe, usaremos `primer_periodo` para identificar el periodo de ingreso.
+TIEMPO_TOTAL_S: 94.3

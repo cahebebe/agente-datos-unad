@@ -1,0 +1,33 @@
+PREGUNTA (Q22): ¿Qué porcentaje de los estudiantes nuevos se matriculó en el semestre siguiente, para las cohortes que ingresaron en el segundo semestre de 2020, en el primero y el segundo de 2021 y en el primero de 2022?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:12:14-05:00
+-- SQL [paso 1]:
+SELECT anio_ingreso, semestre_ingreso, COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE (anio_ingreso, semestre_ingreso) IN ((2020,2),(2021,1),(2021,2),(2022,1)) GROUP BY anio_ingreso, semestre_ingreso;
+
+anio_ingreso	semestre_ingreso	total	retained
+2020	2	20078	13071
+2021	1	28374	21801
+2021	2	18396	12747
+2022	1	29674	19233
+
+-- SQL [paso 2]:
+SELECT anio_ingreso, semestre_ingreso, total, retained, ROUND(100.0*retained/total,2) AS pct FROM (SELECT anio_ingreso, semestre_ingreso, COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE (anio_ingreso, semestre_ingreso) IN ((2020,2),(2021,1),(2021,2),(2022,1)) GROUP BY anio_ingreso, semestre_ingreso);
+
+anio_ingreso	semestre_ingreso	total	retained	pct
+2020	2	20078	13071	65.1
+2021	1	28374	21801	76.83
+2021	2	18396	12747	69.29
+2022	1	29674	19233	64.81
+
+-- conclusion (paso 3):
+**Tasa de retención (matrícula en el semestre siguiente) por cohorte**
+
+| Cohorte (año‑semestre) | Estudiantes nuevos | Retenidos | % Retención |
+|------------------------|--------------------|-----------|-------------|
+| 2020‑2 (segundo semestre) | 20 078 | 13 071 | **65.1 %** |
+| 2021‑1 (primer semestre)  | 28 374 | 21 801 | **76.83 %** |
+| 2021‑2 (segundo semestre) | 18 396 | 12 747 | **69.29 %** |
+| 2022‑1 (primer semestre)  | 29 674 | 19 233 | **64.81 %** |
+
+Los porcentajes se obtuvieron a partir de la vista `v_target_desercion_temprana`, que incluye solo estudiantes con ingreso posterior a 2019 y marca con `retencion = 1` cuando el estudiante vuelve a matricularse en el semestre inmediatamente siguiente. Cada cohorte se filtró por `anio_ingreso` y `semestre_ingreso`, y la tasa se calculó como `(retained / total) × 100`.
+TIEMPO_TOTAL_S: 10.8

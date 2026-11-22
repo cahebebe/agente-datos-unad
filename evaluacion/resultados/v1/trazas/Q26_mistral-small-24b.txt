@@ -1,0 +1,69 @@
+PREGUNTA (Q26): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-21T00:07:49-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2021 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2021 AND semestre_ingreso = 2 AND retencion = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+CREATE TEMP VIEW nuevos_2021 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2021 AND semestre_ingreso = 2 AND retencion = 1
+
+ERROR SQL: view nuevos_2021 already exists
+
+-- SQL [paso 3]:
+DROP VIEW nuevos_2021
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- SQL [paso 4]:
+CREATE TEMP VIEW nuevos_2021 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2021 AND semestre_ingreso = 2 AND retencion = 1
+
+ERROR SQL: view nuevos_2021 already exists
+
+-- SQL [paso 5]:
+DROP VIEW nuevos_2021
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- SQL [paso 6]:
+SELECT n.nivel, COUNT(*) AS total_nuevos, SUM(CASE WHEN m2.periodo_id IS NOT NULL THEN 1 ELSE 0 END) AS matriculados_siguiente_semestre FROM (SELECT m.id_estudiante, m.nivel_id FROM matricula m JOIN periodo p ON m.periodo_id = p.periodo_id WHERE p.anio = 2021 AND p.semestre = 2) n LEFT JOIN matricula m2 ON n.id_estudiante = m2.id_estudiante AND m2.periodo_id = (SELECT periodo_id FROM periodo WHERE anio = 2022 AND semestre = 1) GROUP BY n.nivel_id ORDER BY n.nivel_id;
+
+ERROR SQL: no such column: n.nivel
+
+-- conclusion (paso 7):
+Parece que hay un problema con la consulta SQL. Vamos a intentar una solución alternativa sin usar vistas temporales.
+
+Primero, vamos a identificar a los estudiantes nuevos en el segundo semestre de 2021 y luego ver cuántos de ellos se matricularon en el semestre siguiente.
+
+```sql
+SELECT
+    n.nivel,
+    COUNT(*) AS total_nuevos,
+    SUM(CASE WHEN m2.periodo_id IS NOT NULL THEN 1 ELSE 0 END) AS matriculados_siguiente_semestre,
+    (SUM(CASE WHEN m2.periodo_id IS NOT NULL THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_matriculados
+FROM
+    v_target_desercion_temprana n
+LEFT JOIN
+    matricula m2 ON n.id_estudiante = m2.id_estudiante
+    AND m2.periodo_id = (
+        SELECT periodo_id
+        FROM periodo
+        WHERE anio = 2021 AND semestre = 1
+    )
+WHERE
+    n.anio_ingreso = 2021
+    AND n.semestre_ingreso = 2
+GROUP BY
+    n.nivel
+ORDER BY
+    n.nivel;
+```
+
+Esta consulta hace lo siguiente:
+1. Selecciona los estudiantes nuevos en el segundo semestre de 2021.
+2. Une con la tabla `matricula` para ver cuántos de estos estudiantes se matricularon en el siguiente semestre (primer semestre de 2022).
+3. Agrupa por nivel de formación y calcula el porcentaje de estudiantes que se matricularon en el siguiente semestre.
+
+Voy a ejecutar esta consulta.
+TIEMPO_TOTAL_S: 188.9

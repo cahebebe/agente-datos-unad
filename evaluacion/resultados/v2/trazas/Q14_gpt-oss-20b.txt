@@ -1,0 +1,72 @@
+PREGUNTA (Q14): En las encuestas de caracterización de 2024, ¿cuántos estudiantes manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana) en cada periodo académico?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:15:26-05:00
+-- SQL [paso 1]:
+SELECT id, valor FROM dim_servicio_internet LIMIT 10;
+
+id	valor
+1	Permanente (sin interrupciones)
+2	No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)
+3	Intermitente (servicio interrumpido)
+
+-- SQL [paso 2]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2024 ORDER BY periodo_id;
+
+periodo_id	etiqueta	anio	semestre
+1701	16-01	2024	1
+1702	16-02	2024	1
+1703	08-03	2024	1
+1704	16-04	2024	2
+1705	16-05	2024	2
+
+-- SQL [paso 3]:
+SELECT p.etiqueta, COUNT(DISTINCT e.id_estudiante) AS num_estudiantes
+FROM encuesta_respuesta e
+JOIN periodo p ON e.periodo_id = p.periodo_id
+WHERE p.anio = 2024
+  AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 2
+GROUP BY p.periodo_id, p.etiqueta
+ORDER BY p.periodo_id;
+
+etiqueta	num_estudiantes
+16-01	1858
+16-02	634
+08-03	133
+16-04	1470
+16-05	114
+
+-- SQL [paso 4]:
+SELECT DISTINCT e.el_lugar_donde_reside_cuenta_con_servicio_de_int, d.valor
+FROM encuesta_respuesta e
+JOIN dim_servicio_internet d ON e.el_lugar_donde_reside_cuenta_con_servicio_de_int = d.id
+WHERE e.el_lugar_donde_reside_cuenta_con_servicio_de_int IS NOT NULL
+LIMIT 5;
+
+el_lugar_donde_reside_cuenta_con_servicio_de_int	valor
+1	Permanente (sin interrupciones)
+2	No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)
+3	Intermitente (servicio interrumpido)
+
+-- razonamiento:
+So correct.
+
+Now produce final answer in Spanish, brief, with numbers. Also mention that we used encuesta_respuesta and periodos 2024. Also mention that counts are per period. Also note that all groups >5. Provide table.
+
+-- conclusion (paso 5):
+**Estudiantes que indicaron “no contar con servicio de internet (solo 1‑2 días por semana)” en las encuestas de caracterización de 2024**
+
+| Periodo académico (etiqueta) | Estudiantes que reportaron la falta de servicio |
+|------------------------------|-----------------------------------------------|
+| 16‑01 (semestre I)           | 1 858 |
+| 16‑02 (semestre I)           |   634 |
+| 08‑03 (semestre I)           |   133 |
+| 16‑04 (semestre II)          | 1 470 |
+| 16‑05 (semestre II)          |   114 |
+
+**Metodología**  
+- Se consultó la tabla `encuesta_respuesta`, filtrando por los periodos de 2024 (`periodo.anio = 2024`).  
+- Se seleccionaron las filas donde la columna `el_lugar_donde_reside_cuenta_con_servicio_de_int` (referencia a `dim_servicio_internet`) tenía el valor **2** (“No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)”).  
+- Se contó el número de estudiantes distintos (`id_estudiante`) por cada periodo.  
+
+Todos los grupos superan el umbral de k‑anonimato (≥ 5), por lo que los valores son reportables tal cual.
+TIEMPO_TOTAL_S: 16.3

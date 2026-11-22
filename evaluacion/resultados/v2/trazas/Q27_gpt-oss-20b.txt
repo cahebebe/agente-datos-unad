@@ -1,0 +1,56 @@
+PREGUNTA (Q27): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2022 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:31:27-05:00
+-- SQL [paso 1]:
+SELECT periodo_id FROM periodo WHERE anio=2022 AND semestre=1;
+
+periodo_id
+1141
+1142
+1143
+
+-- SQL [paso 2]:
+SELECT periodo_id, etiqueta, tipo_id FROM periodo WHERE periodo_id IN (1141,1142,1143);
+
+periodo_id	etiqueta	tipo_id
+1141	16-01	1
+1142	16-02	1
+1143	08-03	2
+
+-- SQL [paso 3]:
+SELECT m.nivel, COUNT(*) AS total, SUM(t.retencion) AS retained, ROUND(100.0*SUM(t.retencion)/COUNT(*),2) AS pct
+FROM v_target_desercion_temprana t
+JOIN v_matricula m ON t.id_estudiante=m.id_estudiante AND t.primer_periodo=m.periodo_id
+WHERE t.primer_periodo=1141
+GROUP BY m.nivel
+ORDER BY m.nivel;
+
+nivel	total	retained	pct
+Especializacion	299	232	77.59
+Maestria	118	89	75.42
+Profesional	14694	10218	69.54
+Tecnologica	2788	1490	53.44
+
+-- razonamiento:
+We have counts. Need to ensure k-anonymity: groups with less than 5? All groups >5. Good.
+
+Now produce conclusion: percentages per nivel. Provide view used: v_target_desercion_temprana and v_matricula. Mention that we filtered primer_periodo=1141 (16-01). Provide percentages. Also note that retencion indicates matriculation in next semester (1142). Provide numbers.
+
+-- conclusion (paso 4):
+**Retención de los estudiantes “nuevos” que ingresaron en el primer semestre ordinario de 2022 (periodo 1141 = 16‑01) al semestre siguiente (1142 = 16‑02)**  
+
+| Nivel de formación | Estudiantes nuevos | Se matricularon en el semestre 2 | % de retención |
+|--------------------|--------------------|----------------------------------|----------------|
+| Especialización    | 299 | 232 | 77.59 % |
+| Maestría           | 118 | 89  | 75.42 % |
+| Profesional        | 14 694 | 10 218 | 69.54 % |
+| Tecnológica        | 2 788 | 1 490 | 53.44 % |
+
+**Cómo se obtuvo**  
+1. Se usó la vista **`v_target_desercion_temprana`** para identificar a los estudiantes cuyo primer periodo de matrícula fue el 16‑01 2022 (periodo 1141).  
+2. Se unió a **`v_matricula`** para obtener el nivel de formación (`nivel`) de cada estudiante en ese mismo periodo.  
+3. Se contó el total de estudiantes por nivel y se sumó la columna `retencion` (1 = matriculado en el semestre siguiente, 0 = no).  
+4. Se calculó el porcentaje de retención como `100 × retained / total`.
+
+No se encontraron grupos con menos de 5 estudiantes, por lo que la respuesta cumple con la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 15.8

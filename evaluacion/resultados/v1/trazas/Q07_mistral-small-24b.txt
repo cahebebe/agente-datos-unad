@@ -1,0 +1,17 @@
+PREGUNTA (Q7): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en el primer semestre de 2025?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:36:55-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2025 AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2025 AND semestre_ingreso = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total FROM nuevos_2025
+
+total
+38229
+
+-- conclusion (paso 3):
+En el primer semestre de 2025, ingresaron 38,229 estudiantes nuevos a la UNAD.
+TIEMPO_TOTAL_S: 26.0

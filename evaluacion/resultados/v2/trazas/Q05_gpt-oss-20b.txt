@@ -1,0 +1,21 @@
+PREGUNTA (Q5): ¿Cuántas escuelas académicas distintas aparecen en los registros de matrícula?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:14:17-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT escuela_codigo) AS num_escuelas FROM v_matricula;
+
+num_escuelas
+7
+
+-- SQL [paso 2]:
+SELECT COUNT(DISTINCT escuela) AS num_escuelas_id FROM v_matricula;
+
+num_escuelas_id
+7
+
+-- razonamiento:
+So 7 distinct schools. Provide answer in Spanish, brief, with number. Also mention that counted distinct escuela_codigo from v_matricula.
+
+-- conclusion (paso 3):
+En los registros de matrícula aparecen **7 escuelas académicas distintas** (según el código de escuela en la vista `v_matricula`).
+TIEMPO_TOTAL_S: 5.5

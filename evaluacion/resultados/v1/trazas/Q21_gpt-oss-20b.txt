@@ -1,0 +1,35 @@
+PREGUNTA (Q21): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:12:05-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2020 AND semestre=1;
+
+periodo_id	etiqueta	anio	semestre
+761	16-01	2020	1
+762	16-02	2020	1
+763	08-03	2020	1
+
+-- SQL [paso 2]:
+SELECT COUNT(*) FROM v_target_desercion_temprana WHERE primer_periodo IN (761,762,763);
+
+COUNT(*)
+28447
+
+-- SQL [paso 3]:
+SELECT COUNT(*) FROM v_target_desercion_temprana WHERE primer_periodo IN (761,762,763) AND retencion=1;
+
+COUNT(*)
+19838
+
+-- SQL [paso 4]:
+SELECT 19838.0/28447 AS pct;
+
+pct
+0.6973670334305903
+
+-- razonamiento:
+So about 69.74%. Round to one decimal: 69.7%. Provide answer. Ensure k-anonymity: group size >5. We have aggregated. Provide final.
+
+-- conclusion (paso 5):
+El 69.7 % de los estudiantes que ingresaron en el primer semestre de 2020 (periodos 761, 762 y 763) se matricularon en el semestre siguiente (semestre 2 de 2020).
+TIEMPO_TOTAL_S: 8.6

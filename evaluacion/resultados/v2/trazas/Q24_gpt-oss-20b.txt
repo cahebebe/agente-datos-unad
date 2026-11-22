@@ -1,0 +1,87 @@
+PREGUNTA (Q24): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:17:36-05:00
+-- SQL [paso 1]:
+SELECT n.nombre AS nivel, COUNT(*) AS total_nuevos, SUM(CASE WHEN s.retencion=1 THEN 1 ELSE 0 END) AS retenidos FROM v_target_desercion_secuencial s JOIN matricula m ON m.id_estudiante = s.id_estudiante AND m.periodo_id = (SELECT periodo_id FROM periodo WHERE anio=2020 AND semestre=2) JOIN nivel_formacion n ON n.nivel_id = m.nivel_id WHERE s.es_nuevo_confiable=1 AND s.anio=2020 AND s.semestre=2 GROUP BY n.nombre;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 2]:
+SELECT periodo_id FROM periodo WHERE anio=2020 AND semestre=2;
+
+periodo_id
+764
+765
+766
+
+-- SQL [paso 3]:
+SELECT periodo_id, etiqueta, etiqueta_original FROM periodo WHERE anio=2020 AND semestre=2;
+
+periodo_id	etiqueta	etiqueta_original
+764	16-04	16-04
+765	08-05	8-05
+766	16-06	16-06
+
+-- SQL [paso 4]:
+SELECT * FROM periodo WHERE anio=2020 ORDER BY periodo_id;
+
+periodo_id	anio	semestre	tipo_id	etiqueta	etiqueta_original	nombre_raw
+761	2020	1	1	16-01	16-01	Estudiantes del periodo 2020 I PERIODO 16-01 (761) Nivel de formación Tecnología
+762	2020	1	1	16-02	16-02	Estudiantes del periodo 2020 I PERIODO 16-02 (762) Nivel de formación Tecnología
+763	2020	1	2	08-03	8-03	Estudiantes del periodo 2020 I PERIODO COMPLEMENTARIO 8-03 (763) Nivel de formación Tecnología
+764	2020	2	1	16-04	16-04	Estudiantes del periodo 2020 II PERIODO16-04 (764) Nivel de formación Tecnología
+765	2020	2	2	08-05	8-05	Estudiantes del periodo 2020 II PERIODO COMPLEMENTARIO 8-05 (765) Nivel de formación Tecnología
+766	2020	2	1	16-06	16-06	Estudiantes del periodo 2020 II PERIODO 16-06 (766) Nivel de formación Tecnología
+
+-- SQL [paso 5]:
+SELECT * FROM periodo WHERE anio=2021 ORDER BY periodo_id;
+
+periodo_id	anio	semestre	tipo_id	etiqueta	etiqueta_original	nombre_raw
+951	2021	1	1	16-01	16-01	Estudiantes del periodo 2021 I PERIODO 16-01 (951) Nivel de formación Tecnología
+952	2021	1	1	16-02	16-02	Estudiantes del periodo 2021 I PERIODO 16-02 (952) Nivel de formación Tecnología
+953	2021	1	2	08-03	8-03	Estudiantes del periodo 2021 I PERIODO COMPLEMENTARIO 8-03 (953) Nivel de formación Tecnología
+954	2021	2	1	16-04	16-4	Estudiantes del periodo 2021 II PERIODO 16-4 (954) Nivel de formación Tecnología
+955	2021	2	1	16-05	16-05	Estudiantes del periodo 2021 II PERIODO 16-05 (955) Nivel de formación Tecnología
+
+-- SQL [paso 6]:
+SELECT n.nombre AS nivel,
+       COUNT(*) AS total_nuevos,
+       SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retenidos,
+       ROUND(100.0 * SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_retencion
+FROM v_target_desercion_temprana t
+JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id IN (SELECT periodo_id FROM periodo WHERE anio=2020 AND semestre=2)
+JOIN nivel_formacion n ON n.nivel_id = m.nivel_id
+WHERE t.anio_ingreso=2020 AND t.semestre_ingreso=2
+GROUP BY n.nombre;
+
+nivel	total_nuevos	retenidos	pct_retencion
+Especializacion	782	549	70.2
+Maestria	443	326	73.59
+Profesional	17215	11243	65.31
+Tecnologica	2014	1258	62.46
+
+-- razonamiento:
+Great. So we have counts. We need to ensure k-anonymity: all groups have >5. Yes.
+
+Now we need to produce a brief conclusion in Spanish, with numbers. Also mention that we used v_target_desercion_temprana and joined to matricula and nivel_formacion. Also note that we considered all periodos of second semester 2020. Also mention that percentages are rounded to 2 decimals.
+
+Let's craft final answer.
+
+-- conclusion (paso 7):
+**Retención de estudiantes nuevos en el segundo semestre de 2020 por nivel de formación**
+
+| Nivel de formación | Estudiantes nuevos | Retenidos en el semestre siguiente | % de retención |
+|--------------------|--------------------|------------------------------------|----------------|
+| Especialización   | 782 | 549 | 70.2 % |
+| Maestría          | 443 | 326 | 73.59 % |
+| Profesional       | 17 215 | 11 243 | 65.31 % |
+| Tecnológica       | 2 014 | 1 258 | 62.46 % |
+
+**Interpretación breve**
+
+- Se consideraron todos los periodos que corresponden al segundo semestre de 2020 (periodos 764, 765 y 766).  
+- Se utilizó la vista `v_target_desercion_temprana`, que identifica a los estudiantes que ingresan por primera vez y si se matriculan en el semestre inmediatamente posterior.  
+- Se unió a la tabla `matricula` para obtener el nivel de formación (`nivel_formacion`) del periodo de ingreso.  
+- Los porcentajes se calcularon como (retenidos / nuevos) × 100 y se redondearon a dos decimales.  
+- Todos los grupos tienen más de 5 estudiantes, cumpliendo la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 157.2

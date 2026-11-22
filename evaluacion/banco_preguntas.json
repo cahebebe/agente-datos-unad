@@ -1,0 +1,932 @@
+{
+ "meta": {
+  "descripcion": "Banco de 30 hipótesis tomadas de documentos oficiales de rendición de cuentas de la UNAD (sig.unad.edu.co/rendicion-de-cuentas). Cada ítem tiene la pregunta que recibe el agente, la cifra oficial que se plantea como hipótesis, la consulta SQL de referencia sobre unad.db (contra la que se califica al agente) y el contraste entre lo calculado y lo oficial.",
+  "niveles": {
+   "directa": "una sola tabla o vista, un filtro o agregado",
+   "cruce": "desagregación por una dimensión o combinación de dos fuentes",
+   "multietapa": "cohortes de retención o análisis en varios pasos"
+  },
+  "criterio_contraste": "Un valor se sostiene si lo calculado está entre el 95 % y el 105 % de la cifra oficial; la hipótesis se sostiene si todos sus valores se sostienen, parcialmente si al menos la mitad y no se sostiene en otro caso.",
+  "fuentes": {
+   "UNAD (2021)": "Universidad Nacional Abierta y a Distancia. (2021). Balance social de gestión 2020.",
+   "UNAD (2023)": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022.",
+   "UNAD (2024)": "Universidad Nacional Abierta y a Distancia. (2024). Balance social de gestión 2023.",
+   "UNAD (2025)": "Universidad Nacional Abierta y a Distancia. (2025). Balance social de gestión 2024.",
+   "UNAD (2026a)": "Universidad Nacional Abierta y a Distancia. (2026a). Balance de gestión 2025: Proyecto 5.",
+   "UNAD (2026b)": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+  }
+ },
+ "preguntas": [
+  {
+   "id": 1,
+   "nivel": "directa",
+   "pregunta": "¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2019?",
+   "hipotesis": "Los datos abiertos registran para 2019 los 107.215 estudiantes matriculados que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "13",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "2019": 107215
+   },
+   "sql_referencia": "SELECT '2019', COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2019;",
+   "respuesta_esperada": "2019: 102.729",
+   "valor_datos_abiertos": {
+    "2019": 102729
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2019": 95.82
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 2,
+   "nivel": "directa",
+   "pregunta": "¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2020?",
+   "hipotesis": "Los datos abiertos registran para 2020 los 116.874 estudiantes matriculados que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "13",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "2020": 116874
+   },
+   "sql_referencia": "SELECT '2020', COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2020;",
+   "respuesta_esperada": "2020: 115.840",
+   "valor_datos_abiertos": {
+    "2020": 115840
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2020": 99.12
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 3,
+   "nivel": "directa",
+   "pregunta": "¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2021?",
+   "hipotesis": "Los datos abiertos registran para 2021 los 134.818 estudiantes matriculados que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "13",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "2021": 134818
+   },
+   "sql_referencia": "SELECT '2021', COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2021;",
+   "respuesta_esperada": "2021: 133.818",
+   "valor_datos_abiertos": {
+    "2021": 133818
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2021": 99.26
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 4,
+   "nivel": "directa",
+   "pregunta": "¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2023?",
+   "hipotesis": "Los datos abiertos registran para 2023 los 185.254 estudiantes del Sistema de Educación Superior que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2024)",
+    "pagina": "60",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2024). Balance social de gestión 2023."
+   },
+   "valor_oficial": {
+    "2023": 185254
+   },
+   "sql_referencia": "SELECT '2023', COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2023;",
+   "respuesta_esperada": "2023: 182.176",
+   "valor_datos_abiertos": {
+    "2023": 182176
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2023": 98.34
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 5,
+   "nivel": "directa",
+   "pregunta": "¿Cuántas escuelas académicas distintas aparecen en los registros de matrícula?",
+   "hipotesis": "Los datos abiertos contienen las siete escuelas académicas que lista la UNAD en su reporte de matrícula.",
+   "fuente": {
+    "cita": "UNAD (2024)",
+    "pagina": "59",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2024). Balance social de gestión 2023."
+   },
+   "valor_oficial": {
+    "escuelas": 7
+   },
+   "sql_referencia": "SELECT 'escuelas', COUNT(DISTINCT escuela_codigo) FROM v_matricula WHERE escuela_codigo IS NOT NULL;",
+   "respuesta_esperada": "escuelas: 7",
+   "valor_datos_abiertos": {
+    "escuelas": 7
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "escuelas": 100.0
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 6,
+   "nivel": "directa",
+   "pregunta": "¿Cuántas zonas distintas aparecen en los registros de matrícula?",
+   "hipotesis": "Los datos abiertos contienen las ocho zonas que reporta la UNAD en la matrícula de estudiantes nuevos.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "42",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "zonas": 8
+   },
+   "sql_referencia": "SELECT 'zonas', COUNT(DISTINCT zona_codigo) FROM v_matricula WHERE zona_codigo IS NOT NULL;",
+   "respuesta_esperada": "zonas: 8",
+   "valor_datos_abiertos": {
+    "zonas": 8
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "zonas": 100.0
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 7,
+   "nivel": "directa",
+   "pregunta": "¿Cuántos estudiantes nuevos ingresaron a la UNAD en el primer semestre de 2025?",
+   "hipotesis": "Los datos abiertos registran como nuevos en el primer semestre de 2025 a los 36.704 estudiantes de primera matrícula convocados a la inducción.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "11",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "2025-1": 36704
+   },
+   "sql_referencia": "SELECT '2025-1', COUNT(*) FROM v_target_desercion_temprana WHERE anio_ingreso = 2025 AND semestre_ingreso = 1;",
+   "respuesta_esperada": "2025-1: 38.229",
+   "valor_datos_abiertos": {
+    "2025-1": 38229
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2025-1": 104.15
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 8,
+   "nivel": "directa",
+   "pregunta": "¿Cuántos estudiantes distintos de estrato 1 o 2, según el estrato registrado en la matrícula, estuvieron matriculados en 2022?",
+   "hipotesis": "Los datos abiertos registran para 2022 los 128.963 estudiantes de estratos 1 y 2 que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "129",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "estrato 1 y 2": 128963
+   },
+   "sql_referencia": "SELECT 'estrato 1 y 2', COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2022 AND estrato_norm IN (1, 2);",
+   "respuesta_esperada": "estrato 1 y 2: 122.298",
+   "valor_datos_abiertos": {
+    "estrato 1 y 2": 122298
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "estrato 1 y 2": 94.83
+    },
+    "resultado": "no se sostiene"
+   }
+  },
+  {
+   "id": 9,
+   "nivel": "directa",
+   "pregunta": "¿Qué porcentaje de las encuestas de caracterización respondidas en 2025 corresponde a mujeres?",
+   "hipotesis": "En la caracterización de 2025 de los datos abiertos las mujeres son el 59,5 % que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "17",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "mujeres (%)": 59.5
+   },
+   "sql_referencia": "SELECT 'mujeres (%)', ROUND(100.0 * SUM(sexo_nombre = 'Femenino') / COUNT(*), 2) FROM v_encuesta WHERE periodo_anio = 2025;",
+   "respuesta_esperada": "mujeres (%): 61,13",
+   "valor_datos_abiertos": {
+    "mujeres (%)": 61.13
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "mujeres (%)": 102.74
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 10,
+   "nivel": "directa",
+   "pregunta": "¿Cuántas matrículas se registraron en el periodo académico 16-01 de 2024?",
+   "hipotesis": "Los datos abiertos registran en el periodo 16-01 de 2024 las 139.902 matrículas que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2025)",
+    "pagina": "162",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2025). Balance social de gestión 2024."
+   },
+   "valor_oficial": {
+    "16-01": 139902
+   },
+   "sql_referencia": "SELECT '16-01', COUNT(*) FROM v_matricula WHERE periodo_anio = 2024 AND periodo_etiqueta = '16-01';",
+   "respuesta_esperada": "16-01: 139.620",
+   "valor_datos_abiertos": {
+    "16-01": 139620
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "16-01": 99.8
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 11,
+   "nivel": "cruce",
+   "pregunta": "¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2025 en cada zona de la UNAD (zona de matrícula)?",
+   "hipotesis": "Los datos abiertos reproducen los estudiantes nuevos de 2025 por zona que reporta la UNAD (98.846 en total).",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "42",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "ZAO": 6438,
+    "ZCAR": 17169,
+    "ZCBC": 23763,
+    "ZCBOY": 7411,
+    "ZCORI": 9686,
+    "ZCSUR": 9912,
+    "ZOCC": 11923,
+    "ZSUR": 12546
+   },
+   "sql_referencia": "SELECT m.zona_codigo, COUNT(DISTINCT t.id_estudiante) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2025 GROUP BY m.zona_codigo ORDER BY m.zona_codigo;",
+   "respuesta_esperada": "ZAO: 6.135; ZCAR: 17.320; ZCBC: 15.607; ZCBOY: 7.396; ZCORI: 8.793; ZCSUR: 9.454; ZOCC: 11.799; ZSUR: 12.125",
+   "valor_datos_abiertos": {
+    "ZAO": 6135,
+    "ZCAR": 17320,
+    "ZCBC": 15607,
+    "ZCBOY": 7396,
+    "ZCORI": 8793,
+    "ZCSUR": 9454,
+    "ZOCC": 11799,
+    "ZSUR": 12125
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "ZAO": 95.29,
+     "ZCAR": 100.88,
+     "ZCBC": 65.68,
+     "ZCBOY": 99.8,
+     "ZCORI": 90.78,
+     "ZCSUR": 95.38,
+     "ZOCC": 98.96,
+     "ZSUR": 96.64
+    },
+    "resultado": "se sostiene parcialmente"
+   }
+  },
+  {
+   "id": 12,
+   "nivel": "cruce",
+   "pregunta": "¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2020 en cada zona de la UNAD (zona de matrícula)?",
+   "hipotesis": "Los datos abiertos reproducen los estudiantes nuevos de 2020 por zona que reporta la UNAD (32.965 en total).",
+   "fuente": {
+    "cita": "UNAD (2021)",
+    "pagina": "130",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2021). Balance social de gestión 2020."
+   },
+   "valor_oficial": {
+    "ZAO": 2448,
+    "ZCAR": 4662,
+    "ZCBC": 8643,
+    "ZCBOY": 2366,
+    "ZCORI": 2749,
+    "ZCSUR": 4617,
+    "ZOCC": 3872,
+    "ZSUR": 3608
+   },
+   "sql_referencia": "SELECT m.zona_codigo, COUNT(DISTINCT t.id_estudiante) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2020 GROUP BY m.zona_codigo ORDER BY m.zona_codigo;",
+   "respuesta_esperada": "ZAO: 3.761; ZCAR: 7.146; ZCBC: 12.281; ZCBOY: 3.867; ZCORI: 4.231; ZCSUR: 6.263; ZOCC: 5.383; ZSUR: 5.593",
+   "valor_datos_abiertos": {
+    "ZAO": 3761,
+    "ZCAR": 7146,
+    "ZCBC": 12281,
+    "ZCBOY": 3867,
+    "ZCORI": 4231,
+    "ZCSUR": 6263,
+    "ZOCC": 5383,
+    "ZSUR": 5593
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "ZAO": 153.64,
+     "ZCAR": 153.28,
+     "ZCBC": 142.09,
+     "ZCBOY": 163.44,
+     "ZCORI": 153.91,
+     "ZCSUR": 135.65,
+     "ZOCC": 139.02,
+     "ZSUR": 155.02
+    },
+    "resultado": "no se sostiene"
+   }
+  },
+  {
+   "id": 13,
+   "nivel": "cruce",
+   "pregunta": "En las encuestas de caracterización de 2024, ¿cuántos estudiantes de cada zona de la UNAD manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)?",
+   "hipotesis": "Los datos abiertos reproducen los 4.144 estudiantes sin conectividad en 2024 por zona que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2025)",
+    "pagina": "173",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2025). Balance social de gestión 2024."
+   },
+   "valor_oficial": {
+    "ZAO": 447,
+    "ZCAR": 727,
+    "ZCBC": 618,
+    "ZCBOY": 459,
+    "ZCORI": 316,
+    "ZCSUR": 355,
+    "ZOCC": 691,
+    "ZSUR": 531
+   },
+   "sql_referencia": "SELECT CASE z.valor WHEN 'Zona Amazonía Orinoquía' THEN 'ZAO' WHEN 'Zona Amazonia Orinoquia' THEN 'ZAO' WHEN 'Zona Caribe' THEN 'ZCAR' WHEN 'Zona Centro Bogotá Cundinamarca' THEN 'ZCBC' WHEN 'Zona Centro Boyacá' THEN 'ZCBOY' WHEN 'Zona CentroOriente' THEN 'ZCORI' WHEN 'Zona Centro Sur' THEN 'ZCSUR' WHEN 'Zona Occidente' THEN 'ZOCC' WHEN 'Zona Sur' THEN 'ZSUR' END AS zona, COUNT(*) FROM v_encuesta e JOIN dim_zona z ON z.id = e.zona WHERE e.periodo_anio = 2024 AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 2 GROUP BY zona ORDER BY zona;",
+   "respuesta_esperada": "ZAO: 455; ZCAR: 868; ZCBC: 462; ZCBOY: 501; ZCORI: 324; ZCSUR: 364; ZOCC: 698; ZSUR: 537",
+   "valor_datos_abiertos": {
+    "ZAO": 455,
+    "ZCAR": 868,
+    "ZCBC": 462,
+    "ZCBOY": 501,
+    "ZCORI": 324,
+    "ZCSUR": 364,
+    "ZOCC": 698,
+    "ZSUR": 537
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "ZAO": 101.79,
+     "ZCAR": 119.39,
+     "ZCBC": 74.76,
+     "ZCBOY": 109.15,
+     "ZCORI": 102.53,
+     "ZCSUR": 102.54,
+     "ZOCC": 101.01,
+     "ZSUR": 101.13
+    },
+    "resultado": "se sostiene parcialmente"
+   }
+  },
+  {
+   "id": 14,
+   "nivel": "cruce",
+   "pregunta": "En las encuestas de caracterización de 2024, ¿cuántos estudiantes manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana) en cada periodo académico?",
+   "hipotesis": "Los datos abiertos reproducen los estudiantes sin conectividad de cada periodo académico de 2024 que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2025)",
+    "pagina": "173",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2025). Balance social de gestión 2024."
+   },
+   "valor_oficial": {
+    "16-01": 1843,
+    "16-02": 622,
+    "08-03": 129,
+    "16-04": 1438,
+    "16-05": 112
+   },
+   "sql_referencia": "SELECT e.periodo_etiqueta, COUNT(*) FROM v_encuesta e WHERE e.periodo_anio = 2024 AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 2 GROUP BY e.periodo_etiqueta ORDER BY e.periodo_etiqueta;",
+   "respuesta_esperada": "08-03: 133; 16-01: 1.858; 16-02: 634; 16-04: 1.470; 16-05: 114",
+   "valor_datos_abiertos": {
+    "08-03": 133,
+    "16-01": 1858,
+    "16-02": 634,
+    "16-04": 1470,
+    "16-05": 114
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "16-01": 100.81,
+     "16-02": 101.93,
+     "08-03": 103.1,
+     "16-04": 102.23,
+     "16-05": 101.79
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 15,
+   "nivel": "cruce",
+   "pregunta": "¿Cuántos estudiantes distintos matriculados en 2022 son mujeres, cuántos hombres y cuántos intersexuales?",
+   "hipotesis": "Los datos abiertos reproducen la distribución por sexo de los estudiantes de 2022 que reporta la UNAD (93.065 mujeres, 65.278 hombres y 61 intersexuales).",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "129",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "Femenino": 93065,
+    "Masculino": 65278,
+    "Intersexual": 61
+   },
+   "sql_referencia": "SELECT sexo_nombre, COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2022 AND sexo_nombre IS NOT NULL GROUP BY sexo_nombre ORDER BY sexo_nombre;",
+   "respuesta_esperada": "Femenino: 93.161; Intersexual: 34; Masculino: 65.300",
+   "valor_datos_abiertos": {
+    "Femenino": 93161,
+    "Intersexual": 34,
+    "Masculino": 65300
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Femenino": 100.1,
+     "Masculino": 100.03,
+     "Intersexual": 55.74
+    },
+    "resultado": "se sostiene parcialmente"
+   }
+  },
+  {
+   "id": 16,
+   "nivel": "cruce",
+   "pregunta": "¿Cuántos estudiantes distintos matriculados en 2025 son mujeres, cuántos hombres y cuántos intersexuales, y qué porcentaje representa cada grupo?",
+   "hipotesis": "En la matrícula de 2025 de los datos abiertos las mujeres son el 61,22 %, los hombres el 38,69 % y las personas intersexuales el 0,09 %, como reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "20",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "Femenino": 61.22,
+    "Masculino": 38.69,
+    "Intersexual": 0.09
+   },
+   "sql_referencia": "SELECT sexo_nombre, COUNT(DISTINCT id_estudiante), ROUND(100.0 * COUNT(DISTINCT id_estudiante) / (SELECT COUNT(DISTINCT id_estudiante) FROM v_matricula WHERE periodo_anio = 2025), 2) FROM v_matricula WHERE periodo_anio = 2025 AND sexo_nombre IS NOT NULL GROUP BY sexo_nombre ORDER BY sexo_nombre;",
+   "respuesta_esperada": "Femenino: 159.554; Intersexual: 37; Masculino: 99.041",
+   "valor_datos_abiertos": {
+    "Femenino": 61.63,
+    "Intersexual": 0.01,
+    "Masculino": 38.26
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Femenino": 100.67,
+     "Masculino": 98.89,
+     "Intersexual": 11.11
+    },
+    "resultado": "se sostiene parcialmente"
+   }
+  },
+  {
+   "id": 17,
+   "nivel": "cruce",
+   "pregunta": "¿Qué porcentaje de los estudiantes que respondieron la encuesta de caracterización en 2025 reside en zona urbana y qué porcentaje en zona rural?",
+   "hipotesis": "En la caracterización de 2025 de los datos abiertos el 75,62 % reside en zona urbana y el 24,38 % en zona rural, como reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "17",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "Urbana": 75.62,
+    "Rural": 24.38
+   },
+   "sql_referencia": "SELECT r.valor, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) FROM v_encuesta e JOIN dim_zona_residencia r ON r.id = e.zona_de_residencia WHERE e.periodo_anio = 2025 GROUP BY r.valor ORDER BY r.valor;",
+   "respuesta_esperada": "Rural: 23,93; Urbana: 76,07",
+   "valor_datos_abiertos": {
+    "Rural": 23.93,
+    "Urbana": 76.07
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Urbana": 100.6,
+     "Rural": 98.15
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 18,
+   "nivel": "cruce",
+   "pregunta": "¿Cuántos de los estudiantes que respondieron la encuesta de caracterización en 2025 se reconocen como afrocolombianos y cuántos como indígenas?",
+   "hipotesis": "La caracterización de 2025 de los datos abiertos registra los 3.900 estudiantes afrodescendientes y los 1.696 indígenas que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "17",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "afrocolombianos": 3900,
+    "indígenas": 1696
+   },
+   "sql_referencia": "SELECT 'afrocolombianos', SUM(e.afrocolombiano = 1) FROM v_encuesta e WHERE e.periodo_anio = 2025 UNION ALL SELECT 'indígenas', SUM(i.valor <> 'NINGUNO') FROM v_encuesta e JOIN dim_indigena i ON i.id = e.indigena WHERE e.periodo_anio = 2025;",
+   "respuesta_esperada": "afrocolombianos: 8.845; indígenas: 3.738",
+   "valor_datos_abiertos": {
+    "afrocolombianos": 8845,
+    "indígenas": 3738
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "afrocolombianos": 226.79,
+     "indígenas": 220.4
+    },
+    "resultado": "no se sostiene"
+   }
+  },
+  {
+   "id": 19,
+   "nivel": "cruce",
+   "pregunta": "¿Cuántos programas académicos distintos (contados por nombre del programa) tuvieron estudiantes matriculados en 2025 en cada nivel de formación?",
+   "hipotesis": "Los datos abiertos registran en 2025 los programas en funcionamiento por nivel que reporta la UNAD (20 tecnológicos, 41 profesionales, 22 especializaciones y 29 maestrías).",
+   "fuente": {
+    "cita": "UNAD (2026a)",
+    "pagina": "5",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026a). Balance de gestión 2025: Proyecto 5."
+   },
+   "valor_oficial": {
+    "Tecnologica": 20,
+    "Profesional": 41,
+    "Especializacion": 22,
+    "Maestria": 29
+   },
+   "sql_referencia": "SELECT nivel, COUNT(DISTINCT programa_carrera) FROM v_matricula WHERE periodo_anio = 2025 GROUP BY nivel ORDER BY nivel;",
+   "respuesta_esperada": "Especializacion: 25; Maestria: 29; Profesional: 46; Tecnologica: 23",
+   "valor_datos_abiertos": {
+    "Especializacion": 25,
+    "Maestria": 29,
+    "Profesional": 46,
+    "Tecnologica": 23
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Tecnologica": 115.0,
+     "Profesional": 112.2,
+     "Especializacion": 113.64,
+     "Maestria": 100.0
+    },
+    "resultado": "no se sostiene"
+   }
+  },
+  {
+   "id": 20,
+   "nivel": "cruce",
+   "pregunta": "Entre los estudiantes que respondieron la encuesta de caracterización en 2025, ¿cuántos hay en cada rango de edad: menores de 19 años, de 19 a 24, de 25 a 30, de 31 a 35 y mayores de 35?",
+   "hipotesis": "En la caracterización de 2025 de los datos abiertos el rango de edad más frecuente es el de 19 a 24 años, seguido del de 25 a 30, como reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "17",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "orden": [
+     "19 a 24",
+     "25 a 30"
+    ]
+   },
+   "sql_referencia": "SELECT CASE WHEN edad < 19 THEN 'menor de 19' WHEN edad <= 24 THEN '19 a 24' WHEN edad <= 30 THEN '25 a 30' WHEN edad <= 35 THEN '31 a 35' ELSE 'mayor de 35' END AS rango, COUNT(*) AS n FROM v_encuesta WHERE periodo_anio = 2025 GROUP BY rango ORDER BY n DESC;",
+   "respuesta_esperada": "19 a 24: 30.288; 25 a 30: 20.631; menor de 19: 15.392; mayor de 35: 11.923; 31 a 35: 11.346",
+   "valor_datos_abiertos": {
+    "19 a 24": 30288,
+    "25 a 30": 20631,
+    "menor de 19": 15392,
+    "mayor de 35": 11923,
+    "31 a 35": 11346
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {},
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 21,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente?",
+   "hipotesis": "La retención al semestre siguiente de la cohorte 2020-1 calculada con los datos abiertos es el 70,7 % que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2021)",
+    "pagina": "97",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2021). Balance social de gestión 2020."
+   },
+   "valor_oficial": {
+    "2020-1": 70.7
+   },
+   "sql_referencia": "SELECT '2020-1', ROUND(100.0 * AVG(retencion), 2) FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 1;",
+   "respuesta_esperada": "2020-1: 69,74",
+   "valor_datos_abiertos": {
+    "2020-1": 69.74
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2020-1": 98.64
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 22,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos se matriculó en el semestre siguiente, para las cohortes que ingresaron en el segundo semestre de 2020, en el primero y el segundo de 2021 y en el primero de 2022?",
+   "hipotesis": "La retención al semestre siguiente de las cohortes 2020-2, 2021-1, 2021-2 y 2022-1 calculada con los datos abiertos es la que reporta la UNAD (66,2 %, 75,8 %, 69,8 % y 64,5 %).",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "106",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "2020-2": 66.2,
+    "2021-1": 75.8,
+    "2021-2": 69.8,
+    "2022-1": 64.5
+   },
+   "sql_referencia": "SELECT anio_ingreso || '-' || semestre_ingreso, ROUND(100.0 * AVG(retencion), 2) FROM v_target_desercion_temprana WHERE (anio_ingreso, semestre_ingreso) IN (VALUES (2020, 2), (2021, 1), (2021, 2), (2022, 1)) GROUP BY 1 ORDER BY 1;",
+   "respuesta_esperada": "2020-2: 65,10; 2021-1: 76,83; 2021-2: 69,29; 2022-1: 64,81",
+   "valor_datos_abiertos": {
+    "2020-2": 65.1,
+    "2021-1": 76.83,
+    "2021-2": 69.29,
+    "2022-1": 64.81
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2020-2": 98.34,
+     "2021-1": 101.36,
+     "2021-2": 99.27,
+     "2022-1": 100.48
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 23,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?",
+   "hipotesis": "La retención de la cohorte 2020-1 por nivel calculada con los datos abiertos es la que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "106",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "Tecnologica": 64.0,
+    "Profesional": 69.8,
+    "Especializacion": 74.5,
+    "Maestria": 76.0
+   },
+   "sql_referencia": "SELECT m.nivel, ROUND(100.0 * AVG(t.retencion), 2) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2020 AND t.semestre_ingreso = 1 GROUP BY m.nivel ORDER BY m.nivel;",
+   "respuesta_esperada": "Especializacion: 70,06; Maestria: 75,51; Profesional: 70,22; Tecnologica: 64,07",
+   "valor_datos_abiertos": {
+    "Especializacion": 70.06,
+    "Maestria": 75.51,
+    "Profesional": 70.22,
+    "Tecnologica": 64.07
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Tecnologica": 100.11,
+     "Profesional": 100.6,
+     "Especializacion": 94.04,
+     "Maestria": 99.36
+    },
+    "resultado": "se sostiene parcialmente"
+   }
+  },
+  {
+   "id": 24,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?",
+   "hipotesis": "La retención de la cohorte 2020-2 por nivel calculada con los datos abiertos es la que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "106",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "Tecnologica": 62.2,
+    "Profesional": 66.2,
+    "Especializacion": 75.6,
+    "Maestria": 72.9
+   },
+   "sql_referencia": "SELECT m.nivel, ROUND(100.0 * AVG(t.retencion), 2) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2020 AND t.semestre_ingreso = 2 GROUP BY m.nivel ORDER BY m.nivel;",
+   "respuesta_esperada": "Especializacion: 69,77; Maestria: 71,71; Profesional: 65,08; Tecnologica: 62,15",
+   "valor_datos_abiertos": {
+    "Especializacion": 69.77,
+    "Maestria": 71.71,
+    "Profesional": 65.08,
+    "Tecnologica": 62.15
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Tecnologica": 99.92,
+     "Profesional": 98.31,
+     "Especializacion": 92.29,
+     "Maestria": 98.37
+    },
+    "resultado": "se sostiene parcialmente"
+   }
+  },
+  {
+   "id": 25,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?",
+   "hipotesis": "La retención de la cohorte 2021-1 por nivel calculada con los datos abiertos es la que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "106",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "Tecnologica": 63.6,
+    "Profesional": 78.0,
+    "Especializacion": 70.7,
+    "Maestria": 74.9
+   },
+   "sql_referencia": "SELECT m.nivel, ROUND(100.0 * AVG(t.retencion), 2) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2021 AND t.semestre_ingreso = 1 GROUP BY m.nivel ORDER BY m.nivel;",
+   "respuesta_esperada": "Especializacion: 73,07; Maestria: 73,32; Profesional: 78,89; Tecnologica: 65,02",
+   "valor_datos_abiertos": {
+    "Especializacion": 73.07,
+    "Maestria": 73.32,
+    "Profesional": 78.89,
+    "Tecnologica": 65.02
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Tecnologica": 102.23,
+     "Profesional": 101.14,
+     "Especializacion": 103.35,
+     "Maestria": 97.89
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 26,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?",
+   "hipotesis": "La retención de la cohorte 2021-2 por nivel calculada con los datos abiertos es la que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "106",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "Tecnologica": 61.2,
+    "Profesional": 71.1,
+    "Especializacion": 69.5,
+    "Maestria": 72.2
+   },
+   "sql_referencia": "SELECT m.nivel, ROUND(100.0 * AVG(t.retencion), 2) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2021 AND t.semestre_ingreso = 2 GROUP BY m.nivel ORDER BY m.nivel;",
+   "respuesta_esperada": "Especializacion: 70,91; Maestria: 70,94; Profesional: 70,56; Tecnologica: 61,55",
+   "valor_datos_abiertos": {
+    "Especializacion": 70.91,
+    "Maestria": 70.94,
+    "Profesional": 70.56,
+    "Tecnologica": 61.55
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Tecnologica": 100.57,
+     "Profesional": 99.24,
+     "Especializacion": 102.03,
+     "Maestria": 98.25
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 27,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2022 se matriculó en el semestre siguiente, en cada nivel de formación?",
+   "hipotesis": "La retención de la cohorte 2022-1 por nivel calculada con los datos abiertos es la que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2023)",
+    "pagina": "106",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2023). Balance social de gestión 2022."
+   },
+   "valor_oficial": {
+    "Tecnologica": 53.4,
+    "Profesional": 66.0,
+    "Especializacion": 71.9,
+    "Maestria": 71.4
+   },
+   "sql_referencia": "SELECT m.nivel, ROUND(100.0 * AVG(t.retencion), 2) FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.anio_ingreso = 2022 AND t.semestre_ingreso = 1 GROUP BY m.nivel ORDER BY m.nivel;",
+   "respuesta_esperada": "Especializacion: 75,21; Maestria: 72,73; Profesional: 66,20; Tecnologica: 54,66",
+   "valor_datos_abiertos": {
+    "Especializacion": 75.21,
+    "Maestria": 72.73,
+    "Profesional": 66.2,
+    "Tecnologica": 54.66
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "Tecnologica": 102.36,
+     "Profesional": 100.3,
+     "Especializacion": 104.6,
+     "Maestria": 101.86
+    },
+    "resultado": "se sostiene"
+   }
+  },
+  {
+   "id": 28,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2024 se matriculó en el semestre siguiente a su ingreso?",
+   "hipotesis": "La retención al semestre siguiente de los estudiantes que ingresaron en 2024 calculada con los datos abiertos es el 71 % que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2025)",
+    "pagina": "136",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2025). Balance social de gestión 2024."
+   },
+   "valor_oficial": {
+    "2024": 71.0
+   },
+   "sql_referencia": "SELECT '2024', ROUND(100.0 * AVG(retencion), 2) FROM v_target_desercion_temprana WHERE anio_ingreso = 2024;",
+   "respuesta_esperada": "2024: 76,50",
+   "valor_datos_abiertos": {
+    "2024": 76.5
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2024": 107.75
+    },
+    "resultado": "no se sostiene"
+   }
+  },
+  {
+   "id": 29,
+   "nivel": "multietapa",
+   "pregunta": "¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2025 se matriculó en el semestre siguiente a su ingreso?",
+   "hipotesis": "La retención al semestre siguiente de los estudiantes que ingresaron en 2025 calculada con los datos abiertos es el 76,8 % que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "6-7",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "2025": 76.8
+   },
+   "sql_referencia": "SELECT '2025', ROUND(100.0 * AVG(retencion), 2) FROM v_target_desercion_temprana WHERE anio_ingreso = 2025;",
+   "respuesta_esperada": "2025: 83,35",
+   "valor_datos_abiertos": {
+    "2025": 83.35
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "2025": 108.53
+    },
+    "resultado": "no se sostiene"
+   }
+  },
+  {
+   "id": 30,
+   "nivel": "multietapa",
+   "pregunta": "¿Cuántos de los estudiantes nuevos de 2025 respondieron la encuesta de caracterización ese mismo año?",
+   "hipotesis": "En los datos abiertos los estudiantes nuevos de 2025 que presentaron la caracterización son los 85.137 que reporta la UNAD.",
+   "fuente": {
+    "cita": "UNAD (2026b)",
+    "pagina": "16",
+    "referencia": "Universidad Nacional Abierta y a Distancia. (2026b). Balance de gestión 2025: Proyecto 6."
+   },
+   "valor_oficial": {
+    "nuevos caracterizados": 85137
+   },
+   "sql_referencia": "SELECT 'nuevos caracterizados', COUNT(*) FROM v_target_desercion_temprana t WHERE t.anio_ingreso = 2025 AND t.id_estudiante IN (SELECT id_estudiante FROM v_encuesta WHERE periodo_anio = 2025);",
+   "respuesta_esperada": "nuevos caracterizados: 87.362",
+   "valor_datos_abiertos": {
+    "nuevos caracterizados": 87362
+   },
+   "contraste": {
+    "datos_abiertos_sobre_oficial_pct": {
+     "nuevos caracterizados": 102.61
+    },
+    "resultado": "se sostiene"
+   }
+  }
+ ]
+}

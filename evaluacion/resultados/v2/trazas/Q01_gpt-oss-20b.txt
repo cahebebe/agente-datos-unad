@@ -1,0 +1,16 @@
+PREGUNTA (Q1): ¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2019?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:13:58-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes FROM v_matricula WHERE periodo_anio = 2019;
+
+num_estudiantes
+102729
+
+-- razonamiento:
+So 102,729 distinct students matriculated in 2019. Need to ensure no filtering missing. The question: "¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2019?" That is exactly that. Provide answer in Spanish, brief, with number. Also mention view used. No need to mention k-anonymity. Provide conclusion.
+
+-- conclusion (paso 2):
+Durante el año 2019, **102 729** estudiantes distintos estuvieron matriculados en la UNAD.  
+(Se contó el número de `id_estudiante` únicos en la vista `v_matricula` filtrando por `periodo_anio = 2019`.)
+TIEMPO_TOTAL_S: 6.8

@@ -1,0 +1,18 @@
+PREGUNTA (Q9): ¿Qué porcentaje de las encuestas de caracterización respondidas en 2025 corresponde a mujeres?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:04:50-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) AS total, SUM(CASE WHEN sexo=2 THEN 1 ELSE 0 END) AS women FROM v_caracterizacion WHERE periodo_anio=2025;
+
+total	women
+449709	259357
+
+-- SQL [paso 2]:
+SELECT 259357.0/449709*100 AS pct;
+
+pct
+57.67218356759594
+
+-- conclusion (paso 3):
+En 2025 se registraron **449 709** encuestas de caracterización. De ese total, **259 357** fueron realizadas por mujeres, lo que representa aproximadamente **57.7 %** de todas las encuestas respondidas en ese año.
+TIEMPO_TOTAL_S: 7.0

@@ -1,0 +1,60 @@
+PREGUNTA (Q18): ¿Cuántos de los estudiantes que respondieron la encuesta de caracterización en 2025 se reconocen como afrocolombianos y cuántos como indígenas?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:16:18-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta
+2031	16-01
+2032	16-02
+2033	08-03
+2034	16-04
+2035	16-05
+
+-- SQL [paso 2]:
+SELECT COUNT(DISTINCT id_estudiante) AS total FROM encuesta_respuesta WHERE periodo_id IN (2031,2032,2033,2034,2035);
+
+total
+89579
+
+-- SQL [paso 3]:
+SELECT COUNT(DISTINCT id_estudiante) AS afro FROM encuesta_respuesta WHERE periodo_id IN (2031,2032,2033,2034,2035) AND afrocolombiano=1;
+
+afro
+8845
+
+-- SQL [paso 4]:
+SELECT COUNT(DISTINCT id_estudiante) AS indigen FROM encuesta_respuesta WHERE periodo_id IN (2031,2032,2033,2034,2035) AND indígena=1;
+
+ERROR SQL: no such column: indígena
+
+-- SQL [paso 5]:
+SELECT COUNT(DISTINCT id_estudiante) AS indigen FROM encuesta_respuesta WHERE periodo_id IN (2031,2032,2033,2034,2035) AND indigena=1;
+
+indigen
+406
+
+-- razonamiento:
+So 406 students identified as indígenas. But we need to ensure we didn't double count students who are both afrocolombiano and indígena. The question asks separately: "cuántos de los estudiantes que respondieron la encuesta de caracterización en 2025 se reconocen como afrocolombianos y cuántos como indígenas?" So we can give counts separately. But we might also mention overlap? Not required. But we should ensure k-anonymity: groups less than 5? 406 is >5. 8845 >5. So fine.
+
+We should double-check that we didn't misinterpret period. The period ids 2031-2035 correspond to 2025. Let's confirm that period table shows anio=2025. Yes. So correct.
+
+We should also check that we didn't need to filter by "encuesta de caracterización" vs "encuesta de caracterización" maybe refers to "caracterizacion" table. But the question says "encuesta de caracterización". In the schema, "encuesta_respuesta" is the survey. So likely correct.
+
+We should also check that we didn't need to filter by "tipo_caracterizacion" maybe? But the question didn't mention that. So we just count all responses.
+
+Thus answer: 8,845 afrocolombianos, 406 indígenas. Provide in Spanish. Also mention that these counts are from 89,579 respondents. Provide the view used: v_encuesta? But we used encuesta_respuesta directly. We can mention that we used encuesta_respuesta table. Provide conclusion.
+
+-- conclusion (paso 6):
+**Respuesta**
+
+En el año 2025 (periodos 2031‑2035) participaron **89 579** estudiantes en la encuesta de caracterización.  
+De esos estudiantes:
+
+| Identificación | Número de estudiantes |
+|----------------|-----------------------|
+| Afrocolombianos | **8 845** |
+| Indígenas | **406** |
+
+Estos valores se obtuvieron consultando la tabla `encuesta_respuesta` y filtrando por los periodos correspondientes a 2025. No se encontró ningún grupo con menos de 5 estudiantes, por lo que la información cumple con la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 18.1

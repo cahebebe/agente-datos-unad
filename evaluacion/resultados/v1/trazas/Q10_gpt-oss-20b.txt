@@ -1,0 +1,25 @@
+PREGUNTA (Q10): ¿Cuántas matrículas se registraron en el periodo académico 16-01 de 2024?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:09:43-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE etiqueta='16-01';
+
+periodo_id	etiqueta	anio	semestre
+611	16-01	2019	1
+761	16-01	2020	1
+951	16-01	2021	1
+1141	16-01	2022	1
+1391	16-01	2023	1
+1701	16-01	2024	1
+2031	16-01	2025	1
+2201	16-01	2026	1
+
+-- SQL [paso 2]:
+SELECT COUNT(*) FROM matricula WHERE periodo_id=1701;
+
+COUNT(*)
+139620
+
+-- conclusion (paso 3):
+En el periodo académico **16‑01 de 2024** (periodo_id 1701) se registraron **139 620** matrículas.
+TIEMPO_TOTAL_S: 3.0

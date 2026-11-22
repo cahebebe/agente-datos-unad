@@ -1,0 +1,33 @@
+PREGUNTA (Q21): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:17:01-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE anio_ingreso=2020 AND semestre_ingreso=1;
+
+total	retained
+28447	19838
+
+-- SQL [paso 2]:
+SELECT 100.0*19838/28447 AS pct;
+
+pct
+69.73670334305902
+
+-- razonamiento:
+So about 69.74%. Need to round maybe to 69.7% or 69.74%. Provide answer in Spanish, mention view used, and note that retention defined as returned in next semester. Also mention that we used v_target_desercion_temprana. Provide final answer.
+
+-- conclusion (paso 3):
+El 69,7 % de los estudiantes que ingresaron por primera vez en el **primer semestre de 2020** regresaron a matricularse en el semestre siguiente (segundo semestre de 2020).
+
+**Cálculo**  
+- Se consultó la vista `v_target_desercion_temprana`, que contiene la información de ingreso y retención de cada estudiante nuevo.  
+- Se filtró por `anio_ingreso = 2020` y `semestre_ingreso = 1`.  
+- Se contó el total de estudiantes nuevos (28 447) y cuántos de ellos tienen `retencion = 1` (19 838).  
+- El porcentaje de retención es:  
+
+\[
+\frac{19\,838}{28\,447}\times 100 \approx 69,74\%
+\]
+
+**Resultado**: **≈ 69,7 %** de los nuevos estudiantes del primer semestre de 2020 se matricularon en el semestre siguiente.
+TIEMPO_TOTAL_S: 8.2

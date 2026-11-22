@@ -1,0 +1,55 @@
+PREGUNTA (Q23): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:17:21-05:00
+-- SQL [paso 1]:
+SELECT n.nombre AS nivel,
+       COUNT(*) AS total_nuevos,
+       SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retenidos,
+       ROUND(100.0 * SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_retencion
+FROM v_target_desercion_temprana t
+JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo
+JOIN nivel_formacion n ON n.nivel_id = m.nivel_id
+WHERE t.anio_ingreso = 2020 AND t.semestre_ingreso = 1
+GROUP BY n.nombre
+ORDER BY n.nombre;
+
+nivel	total_nuevos	retenidos	pct_retencion
+Especializacion	972	681	70.06
+Maestria	445	336	75.51
+Profesional	24450	17168	70.22
+Tecnologica	2580	1653	64.07
+
+-- razonamiento:
+We have results. Need to ensure k-anonymity: groups with less than 5? All counts >5. Good.
+
+Now produce conclusion: For each level of formation, percentage of new students in first semester 2020 who matriculated in next semester.
+
+We should mention that we used v_target_desercion_temprana and matricula to get nivel. Provide numbers.
+
+Also note that the percentages are approximate to two decimals.
+
+Let's craft final answer.
+
+-- conclusion (paso 2):
+**Retención de estudiantes nuevos (primer semestre 2020) por nivel de formación**
+
+| Nivel de formación | Estudiantes nuevos | Retenidos en semestre II | % que se matricularon en el semestre siguiente |
+|--------------------|--------------------|--------------------------|----------------------------------------------|
+| Especialización    | 972 | 681 | **70.06 %** |
+| Maestría           | 445 | 336 | **75.51 %** |
+| Profesional        | 24 450 | 17 168 | **70.22 %** |
+| Tecnológica        | 2 580 | 1 653 | **64.07 %** |
+
+**Cómo se obtuvo la cifra**
+
+1. Se usó la vista `v_target_desercion_temprana`, que identifica a cada estudiante nuevo (primer periodo registrado) y indica si se matriculó en el semestre inmediatamente posterior (`retencion` = 1).  
+2. Se filtró a los estudiantes cuyo primer periodo fue el **primer semestre de 2020** (`anio_ingreso = 2020` y `semestre_ingreso = 1`).  
+3. Se unió a la tabla `matricula` (para obtener el nivel de formación del primer periodo) y a `nivel_formacion` (para el nombre del nivel).  
+4. Se contó el total de estudiantes nuevos por nivel, el número que se retuvieron y se calculó el porcentaje de retención.
+
+**Observaciones**
+
+- Todos los grupos tienen más de 5 estudiantes, por lo que no se violan los requisitos de k‑anonimato.  
+- La retención es más alta en Maestría (75.5 %) y más baja en Tecnológica (64.1 %).  
+- Los datos provienen de la vista oficial de deserción temprana, por lo que no se mezclan con otras fuentes ni se recalculan cohortes manualmente.
+TIEMPO_TOTAL_S: 15.6

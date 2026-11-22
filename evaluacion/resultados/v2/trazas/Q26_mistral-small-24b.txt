@@ -1,0 +1,58 @@
+PREGUNTA (Q26): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:01:15-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_estudiantes_2021 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2021 AND semestre_ingreso = 2
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+CREATE TEMP VIEW temp_estudiantes_2021_2022 AS SELECT t.id_estudiante, t.periodo_id, t.retencion, m.nivel_id FROM temp_estudiantes_2021 t JOIN matricula m ON t.id_estudiante = m.id_estudiante AND t.periodo_id = m.periodo_id
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 3]:
+SELECT n.nombre AS nivel, COUNT(*) AS total_estudiantes, SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion FROM temp_estudiantes_2021_2022 GROUP BY n.nombre ORDER BY n.nombre
+
+ERROR SQL: no such column: periodo_id
+
+-- SQL [paso 4]:
+PRAGMA table_info(v_target_desercion_temprana);
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- conclusion (paso 5):
+Voy a corregir la consulta para asegurarme de que estamos utilizando las columnas correctas y que la consulta se ajusta a las restricciones de SQLite.
+
+Primero, vamos a crear una vista temporal con los estudiantes nuevos del segundo semestre de 2021 y luego vamos a unir esta vista con la tabla `matricula` para obtener el nivel de formación.
+
+```sql
+CREATE TEMP VIEW temp_estudiantes_2021 AS
+SELECT id_estudiante, periodo_id
+FROM v_target_desercion_temprana
+WHERE anio_ingreso = 2021 AND semestre_ingreso = 2;
+```
+
+Luego, vamos a unir esta vista temporal con la tabla `matricula` para obtener el nivel de formación y la retención.
+
+```sql
+CREATE TEMP VIEW temp_estudiantes_2021_2022 AS
+SELECT t.id_estudiante, t.periodo_id, t.retencion, m.nivel_id
+FROM temp_estudiantes_2021 t
+JOIN matricula m ON t.id_estudiante = m.id_estudiante AND t.periodo_id = m.periodo_id;
+```
+
+Finalmente, vamos a calcular el porcentaje de retención por nivel de formación.
+
+```sql
+SELECT n.nombre AS nivel, COUNT(*) AS total_estudiantes,
+       SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion,
+       (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion
+FROM temp_estudiantes_2021_2022
+JOIN nivel_formacion n ON n.nivel_id = temp_estudiantes_2021_2022.nivel_id
+GROUP BY n.nombre
+ORDER BY n.nombre;
+```
+
+Voy a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 154.6

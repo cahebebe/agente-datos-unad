@@ -1,0 +1,30 @@
+PREGUNTA (Q28): ¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2024 se matriculó en el semestre siguiente a su ingreso?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:34:37-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE anio_ingreso=2024;
+
+total	retained
+72444	55417
+
+-- SQL [paso 2]:
+SELECT 55417.0/72444 AS pct;
+
+pct
+0.7649632819833251
+
+-- razonamiento:
+So about 76.5%. Need to round maybe to one decimal: 76.5%. Provide answer in Spanish, mention numbers.
+
+-- conclusion (paso 3):
+**Retención de estudiantes que ingresaron por primera vez en 2024**
+
+- Total de estudiantes que ingresaron en 2024: **72 444**  
+- Estudiantes que se matricularon en el semestre inmediatamente siguiente: **55 417**  
+
+\[
+\frac{55\,417}{72\,444}\times100 \approx \mathbf{76.5\%}
+\]
+
+Por lo tanto, **aproximadamente el 76,5 %** de los estudiantes que ingresaron por primera vez en 2024 se matriculó en el semestre siguiente a su ingreso.
+TIEMPO_TOTAL_S: 5.5

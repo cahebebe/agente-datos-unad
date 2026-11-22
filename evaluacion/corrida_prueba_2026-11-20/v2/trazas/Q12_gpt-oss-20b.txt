@@ -1,0 +1,30 @@
+PREGUNTA (Q12): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2020 en cada zona?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:05:09-05:00
+-- SQL [paso 1]:
+SELECT m.zona_residencia, zr.valor AS zona_nombre, COUNT(DISTINCT t.id_estudiante) AS num_estudiantes
+FROM v_target_desercion_temprana t
+JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo
+JOIN dim_zona_residencia zr ON zr.id = m.zona_residencia
+WHERE t.anio_ingreso = 2020
+GROUP BY m.zona_residencia, zona_nombre
+ORDER BY num_estudiantes DESC;
+
+zona_residencia	zona_nombre	num_estudiantes
+1	Urbana	40316
+2	Rural	7825
+
+-- razonamiento:
+We have counts. Need to apply k-anonymity: groups with less than 5? Both >5. So fine. Provide answer in Spanish. Mention that counts are from v_target_desercion_temprana (new students) joined with matricula for zone. Provide numbers.
+
+-- conclusion (paso 2):
+En 2020, la UNAD recibió **43 941** estudiantes nuevos.  
+Al desglosar por zona de residencia (según la matrícula del primer periodo de cada estudiante) se obtiene:
+
+| Zona de residencia | Estudiantes nuevos en 2020 |
+|---------------------|----------------------------|
+| Urbana | 40 316 |
+| Rural  | 7 825 |
+
+Estos valores provienen de la vista `v_target_desercion_temprana`, que identifica a los estudiantes que ingresaron por primera vez, y se combinan con la información de zona de la matrícula (`v_matricula`). No se reportan grupos con menos de 5 estudiantes, cumpliendo la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 6.5

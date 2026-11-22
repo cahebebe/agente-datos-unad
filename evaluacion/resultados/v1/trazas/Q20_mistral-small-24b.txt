@@ -1,0 +1,27 @@
+PREGUNTA (Q20): Entre los estudiantes que respondieron la encuesta de caracterización en 2025, ¿cuántos hay en cada rango de edad: menores de 19 años, de 19 a 24, de 25 a 30, de 31 a 35 y mayores de 35?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:45:46-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_estudiantes_2025 AS SELECT id_estudiante FROM v_encuesta WHERE periodo_anio = 2025 AND tipo_caracterizacion = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS cantidad, CASE WHEN edad < 19 THEN 'Menores de 19' WHEN edad BETWEEN 19 AND 24 THEN '19 a 24' WHEN edad BETWEEN 25 AND 30 THEN '25 a 30' WHEN edad BETWEEN 31 AND 35 THEN '31 a 35' ELSE 'Mayores de 35' END AS rango_edad FROM v_encuesta WHERE periodo_anio = 2025 AND tipo_caracterizacion = 1 GROUP BY rango_edad ORDER BY rango_edad
+
+cantidad	rango_edad
+7114	19 a 24
+4660	25 a 30
+2452	31 a 35
+2250	Mayores de 35
+3734	Menores de 19
+
+-- conclusion (paso 3):
+En 2025, entre los estudiantes que respondieron la encuesta de caracterización, se distribuyen de la siguiente manera por rangos de edad:
+
+- Menores de 19 años: 3,734 estudiantes
+- De 19 a 24 años: 7,114 estudiantes
+- De 25 a 30 años: 4,660 estudiantes
+- De 31 a 35 años: 2,452 estudiantes
+- Mayores de 35 años: 2,250 estudiantes
+TIEMPO_TOTAL_S: 65.4

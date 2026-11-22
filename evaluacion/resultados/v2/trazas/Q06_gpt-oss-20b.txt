@@ -1,0 +1,23 @@
+PREGUNTA (Q6): ¿Cuántas zonas distintas aparecen en los registros de matrícula?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:14:23-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT zona) AS num_zonas FROM matricula;
+
+num_zonas
+8
+
+-- SQL [paso 2]:
+SELECT COUNT(DISTINCT zona_codigo) AS num_zonas FROM v_matricula;
+
+num_zonas
+8
+
+-- razonamiento:
+Matches. So answer: 8 zones. Provide explanation.
+
+-- conclusion (paso 3):
+En los registros de matrícula aparecen **8 zonas distintas**.  
+
+Esta cifra se obtuvo contando los valores únicos de la columna `zona` (referencia a `dim_zona_matricula`) en la tabla `matricula` (o, equivalentes, en la vista `v_matricula`).
+TIEMPO_TOTAL_S: 5.5

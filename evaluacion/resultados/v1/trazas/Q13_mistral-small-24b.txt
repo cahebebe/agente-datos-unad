@@ -1,0 +1,16 @@
+PREGUNTA (Q13): En las encuestas de caracterización de 2024, ¿cuántos estudiantes de cada zona de la UNAD manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:39:52-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_encuestas_2024 AS SELECT * FROM v_encuesta WHERE periodo_anio = 2024 AND servicio_internet = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT zona, COUNT(*) AS cantidad FROM temp_encuestas_2024 GROUP BY zona ORDER BY cantidad DESC
+
+ERROR SQL: no such column: servicio_internet
+
+-- conclusion (paso 3):
+No se puede responder a la pregunta porque la columna `servicio_internet` no existe en la vista `v_encuesta`. Esto puede deberse a que la columna no está presente en la encuesta o a que no se ha normalizado correctamente.
+TIEMPO_TOTAL_S: 29.8

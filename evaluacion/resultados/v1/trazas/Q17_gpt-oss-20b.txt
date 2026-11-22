@@ -1,0 +1,41 @@
+PREGUNTA (Q17): ¿Qué porcentaje de los estudiantes que respondieron la encuesta de caracterización en 2025 reside en zona urbana y qué porcentaje en zona rural?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:11:18-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre, tipo_id FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta	anio	semestre	tipo_id
+2031	16-01	2025	1	1
+2032	16-02	2025	1	1
+2033	08-03	2025	1	2
+2034	16-04	2025	2	1
+2035	16-05	2025	2	1
+
+-- SQL [paso 2]:
+SELECT m.zona_residencia, zr.valor AS zona, COUNT(*) AS cnt
+FROM caracterizacion c
+JOIN v_matricula m ON m.id_estudiante = c.id_estudiante AND m.periodo_id = c.periodo_id
+JOIN dim_zona_residencia zr ON zr.id = m.zona_residencia
+WHERE c.periodo_id BETWEEN 2031 AND 2035
+GROUP BY m.zona_residencia, zr.valor;
+
+zona_residencia	zona	cnt
+1	Urbana	312718
+2	Rural	100426
+
+-- SQL [paso 3]:
+SELECT 312718.0/413144*100 AS pct_urb, 100426.0/413144*100 AS pct_rur;
+
+pct_urb	pct_rur
+75.69225258021416	24.307747419785837
+
+-- conclusion (paso 4):
+En 2025, de los estudiantes que completaron la encuesta de caracterización:
+
+| Zona de residencia | % de estudiantes |
+|--------------------|-------------------|
+| Urbana | **75.7 %** |
+| Rural  | **24.3 %** |
+
+(Se basó en 312 718 estudiantes urbanos y 100 426 rurales, total 413 144).
+TIEMPO_TOTAL_S: 8.8

@@ -1,0 +1,24 @@
+PREGUNTA (Q28): ¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2024 se matriculó en el semestre siguiente a su ingreso?
+MODELO: mistral-small:24b
+INICIO: 2026-11-21T00:12:52-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW v_ingreso_2024 AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2024 AND es_nuevo_confiable = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total_ingreso_2024 FROM v_ingreso_2024
+
+ERROR SQL: no such column: es_nuevo_confiable
+
+-- conclusion (paso 3):
+Parece que la columna `es_nuevo_confiable` no existe en la vista `v_target_desercion_temprana`. Vamos a verificar la estructura de la vista y ajustar la consulta en consecuencia.
+
+Primero, vamos a explorar la estructura de la vista `v_target_desercion_temprana`:
+
+```sql
+PRAGMA table_info(v_target_desercion_temprana);
+```
+
+Luego, ajustaremos la consulta para calcular el porcentaje de estudiantes que se matricularon en el semestre siguiente a su ingreso en 2024.
+TIEMPO_TOTAL_S: 46.8

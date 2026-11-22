@@ -1,0 +1,49 @@
+PREGUNTA (Q11): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2025 en cada zona de la UNAD (zona de matrícula)?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:14:50-05:00
+-- SQL [paso 1]:
+SELECT m.zona AS zona_id, zm.codigo AS zona_nombre, COUNT(DISTINCT t.id_estudiante) AS num_estudiantes
+FROM v_target_desercion_temprana t
+JOIN matricula m ON t.id_estudiante = m.id_estudiante AND t.primer_periodo = m.periodo_id
+JOIN dim_zona_matricula zm ON zm.id = m.zona
+WHERE t.anio_ingreso = 2025
+GROUP BY m.zona, zm.codigo
+ORDER BY num_estudiantes DESC;
+
+zona_id	zona_nombre	num_estudiantes
+2	ZCAR	17320
+3	ZCBC	15607
+8	ZSUR	12125
+7	ZOCC	11799
+6	ZCSUR	9454
+5	ZCORI	8793
+4	ZCBOY	7396
+1	ZAO	6135
+
+-- razonamiento:
+We have counts. All >5. So no aggregation needed. Provide answer in Spanish: list zones with counts. Also mention that used v_target_desercion_temprana and matricula. Provide conclusion.
+
+-- conclusion (paso 2):
+**Estudiantes nuevos que ingresaron a la UNAD en 2025, desglosados por zona de matrícula**
+
+| Zona de matrícula | Código | Estudiantes nuevos (2025) |
+|-------------------|--------|---------------------------|
+| ZCAR | 2 | 17 320 |
+| ZCBC | 3 | 15 607 |
+| ZSUR | 8 | 12 125 |
+| ZOCC | 7 | 11 799 |
+| ZCSUR | 6 | 9 454 |
+| ZCORI | 5 | 8 793 |
+| ZCBOY | 4 | 7 396 |
+| ZAO | 1 | 6 135 |
+
+**Cómo se obtuvo la cifra**
+
+1. Se utilizó la vista `v_target_desercion_temprana`, que contiene cada estudiante nuevo (primer periodo de matrícula) con su año de ingreso (`anio_ingreso`).
+2. Se filtró por `anio_ingreso = 2025`.
+3. Se hizo `JOIN` con la tabla `matricula` para obtener la zona de matrícula (`zona`) del primer periodo de cada estudiante.
+4. Se unió a `dim_zona_matricula` para obtener el nombre legible de la zona.
+5. Se contó el número de estudiantes distintos por zona.
+
+No hubo grupos con menos de 5 estudiantes, por lo que no se aplicó ninguna agregación adicional.
+TIEMPO_TOTAL_S: 8.9

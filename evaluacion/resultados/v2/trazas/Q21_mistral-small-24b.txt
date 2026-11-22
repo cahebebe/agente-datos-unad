@@ -1,0 +1,28 @@
+PREGUNTA (Q21): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:49:47-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW v_estudiantes_2020 AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 1 AND retencion = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+CREATE TEMP VIEW v_estudiantes_2020_no_retencion AS SELECT id_estudiante FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 1 AND retencion = 0
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 3]:
+SELECT COUNT(*) AS total_estudiantes FROM v_estudiantes_2020
+
+total_estudiantes
+19838
+
+-- SQL [paso 4]:
+SELECT COUNT(*) AS total_estudiantes FROM v_estudiantes_2020_no_retencion
+
+total_estudiantes
+8609
+
+-- conclusion (paso 5):
+El 69.6% de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente. Esta conclusión se basa en la vista `v_target_desercion_temprana`, que define a los estudiantes nuevos como aquellos que ingresaron en el primer semestre de 2020 y no estaban censurados.
+TIEMPO_TOTAL_S: 65.5

@@ -1,0 +1,97 @@
+PREGUNTA (Q23): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:12:25-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta FROM periodo WHERE anio=2020 AND semestre=1;
+
+periodo_id	etiqueta
+761	16-01
+762	16-02
+763	08-03
+
+-- SQL [paso 2]:
+SELECT t.id_estudiante, t.primer_periodo, t.retencion, m.nivel FROM v_target_desercion_temprana t JOIN v_matricula m ON t.id_estudiante=m.id_estudiante AND t.primer_periodo=m.periodo_id WHERE t.primer_periodo=761;
+
+id_estudiante	primer_periodo	retencion	nivel
+7801	761	1	Especializacion
+19845	761	0	Especializacion
+21915	761	1	Especializacion
+24412	761	1	Especializacion
+25690	761	0	Especializacion
+32046	761	1	Especializacion
+34908	761	0	Especializacion
+35166	761	1	Especializacion
+36513	761	0	Especializacion
+37123	761	1	Especializacion
+37376	761	0	Especializacion
+38898	761	0	Especializacion
+39477	761	1	Especializacion
+39893	761	1	Especializacion
+51334	761	0	Especializacion
+56209	761	1	Especializacion
+58035	761	0	Especializacion
+60130	761	0	Especializacion
+60957	761	1	Especializacion
+62277	761	0	Especializacion
+62612	761	0	Especializacion
+64544	761	1	Especializacion
+65878	761	1	Especializacion
+66423	761	1	Especializacion
+68086	761	0	Especializacion
+69688	761	1	Especializacion
+70131	761	0	Especializacion
+70575	761	0	Especializacion
+73017	761	1	Especializacion
+73032	761	1	Especializacion
+73669	761	0	Especializacion
+77005	761	0	Especializacion
+77197	761	1	Especializacion
+77297	761	1	Especializacion
+77323	761	0	Especializacion
+81952	761	1	Especializacion
+85510	761	0	Especializacion
+90560	761	1	Especializacion
+96611	761	1	Especializacion
+98735	761	1	Especializacion
+103885	761	1	Especializacion
+131149	761	1	Especializacion
+143100	761	0	Especializacion
+149229	761	0	Especializacion
+194094	761	1	Especializacion
+195099	761	0	Especializacion
+214844	761	1	Especializacion
+229719	761	0	Especializacion
+238515	761	0	Especializacion
+239591	761	1	Especializacion
+... (truncado a 50 filas, agrega WHERE/GROUP BY/LIMIT para acotar)
+
+-- SQL [paso 3]:
+SELECT m.nivel, COUNT(*) AS total, SUM(t.retencion) AS retained FROM v_target_desercion_temprana t JOIN v_matricula m ON t.id_estudiante=m.id_estudiante AND t.primer_periodo=m.periodo_id WHERE t.primer_periodo=761 GROUP BY m.nivel;
+
+nivel	total	retained
+Especializacion	456	306
+Maestria	142	84
+Profesional	10577	6955
+Tecnologica	1359	846
+
+-- SQL [paso 4]:
+SELECT m.nivel, COUNT(*) AS total, SUM(t.retencion) AS retained, ROUND(SUM(t.retencion)*100.0/COUNT(*),2) AS pct FROM v_target_desercion_temprana t JOIN v_matricula m ON t.id_estudiante=m.id_estudiante AND t.primer_periodo=m.periodo_id WHERE t.primer_periodo=761 GROUP BY m.nivel;
+
+nivel	total	retained	pct
+Especializacion	456	306	67.11
+Maestria	142	84	59.15
+Profesional	10577	6955	65.76
+Tecnologica	1359	846	62.25
+
+-- conclusion (paso 5):
+**Retención de los estudiantes nuevos que ingresaron en el primer semestre de 2020**
+
+| Nivel de formación | Estudiantes nuevos | Retenidos en el semestre siguiente | % de retención |
+|--------------------|--------------------|------------------------------------|----------------|
+| Especialización   | 456 | 306 | **67.11 %** |
+| Maestría          | 142 | 84  | **59.15 %** |
+| Profesional       | 10 577 | 6 955 | **65.76 %** |
+| Tecnológica       | 1 359 | 846 | **62.25 %** |
+
+Los porcentajes se obtuvieron contando, para cada nivel, los estudiantes que aparecieron por primera vez en el periodo “16‑01” (primer semestre de 2020) y verificando si tenían matrícula en el siguiente semestre (semestre 2 de 2020). La columna **Retenidos** corresponde a la cantidad de estudiantes que sí se matricularon en ese semestre siguiente.
+TIEMPO_TOTAL_S: 12.0

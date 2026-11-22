@@ -1,0 +1,17 @@
+PREGUNTA (Q22): ¿Qué porcentaje de los estudiantes nuevos se matriculó en el semestre siguiente, para las cohortes que ingresaron en el segundo semestre de 2020, en el primero y el segundo de 2021 y en el primero de 2022?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:47:39-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW cohorte_ingreso AS SELECT id_estudiante, anio_ingreso, semestre_ingreso FROM v_target_desercion_temprana WHERE (anio_ingreso = 2020 AND semestre_ingreso = 2) OR (anio_ingreso = 2021) OR (anio_ingreso = 2022 AND semestre_ingreso = 1)
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total_estudiantes, SUM(retencion) AS total_retencion FROM v_target_desercion_temprana t JOIN cohorte_ingreso c ON t.id_estudiante = c.id_estudiante AND t.primer_periodo = c.anio_ingreso
+
+total_estudiantes	total_retencion
+0	
+
+-- conclusion (paso 3):
+No hay estudiantes nuevos en las cohortes especificadas que se matricularon en el semestre siguiente.
+TIEMPO_TOTAL_S: 44.2

@@ -1,0 +1,47 @@
+PREGUNTA (Q13): En las encuestas de caracterización de 2024, ¿cuántos estudiantes de cada zona manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:05:16-05:00
+-- SQL [paso 1]:
+SELECT id, valor FROM dim_servicio_internet ORDER BY id;
+
+id	valor
+1	Permanente (sin interrupciones)
+2	No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)
+3	Intermitente (servicio interrumpido)
+
+-- SQL [paso 2]:
+SELECT periodo_id, anio, semestre, etiqueta FROM periodo WHERE anio=2024 ORDER BY periodo_id;
+
+periodo_id	anio	semestre	etiqueta
+1701	2024	1	16-01
+1702	2024	1	16-02
+1703	2024	1	08-03
+1704	2024	2	16-04
+1705	2024	2	16-05
+
+-- SQL [paso 3]:
+SELECT z.valor AS zona, COUNT(DISTINCT e.id_estudiante) AS num_estudiantes
+FROM encuesta_respuesta e
+JOIN dim_zona_residencia z ON z.id = e.zona_de_residencia
+WHERE e.periodo_id IN (1701,1702,1703,1704,1705)
+  AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 2
+GROUP BY z.valor
+ORDER BY num_estudiantes DESC;
+
+zona	num_estudiantes
+Urbana	2451
+Rural	1758
+
+-- razonamiento:
+So 2451 students from Urbana and 1758 from Rural. Need to ensure k-anonymity: groups with less than 5? Both >5. So fine. Provide conclusion. Also mention that we used encuesta_respuesta table, filtered by 2024 periods, counted distinct students per zona where internet service code 2. Provide numbers.
+
+-- conclusion (paso 4):
+**Estudiantes que reportaron “no contar con servicio de internet (solo 1‑2 días por semana)” en las encuestas de caracterización de 2024**
+
+| Zona de residencia | Estudiantes (distintos) |
+|--------------------|------------------------|
+| Urbana | 2 451 |
+| Rural  | 1 758 |
+
+*Fuente:* Se consultó la tabla `encuesta_respuesta`, filtrando por los cinco periodos de 2024 (`periodo_id` = 1701‑1705) y por el código 2 de la dimensión `dim_servicio_internet` (“No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)”). Se contó el número de estudiantes distintos (`id_estudiante`) por zona de residencia (`zona_de_residencia`). Los grupos son mayores a 5, por lo que cumplen la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 14.1

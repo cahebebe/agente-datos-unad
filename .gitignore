@@ -1,0 +1,7 @@
+# Datos: públicos en https://datos.unad.edu.co/, se descargan y se reconstruyen (ver README)
+data/*
+!data/CONVENCIONES.md
+*.db
+*.db-wal
+*.db-shm
+__pycache__/

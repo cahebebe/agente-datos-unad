@@ -1,0 +1,31 @@
+PREGUNTA (Q21): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2020 se matriculó en el semestre siguiente?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:06:52-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE anio_ingreso=2020 AND semestre_ingreso=1;
+
+total	retained
+28447	19838
+
+-- SQL [paso 2]:
+SELECT 100.0*SUM(retencion)/COUNT(*) AS pct FROM v_target_desercion_temprana WHERE anio_ingreso=2020 AND semestre_ingreso=1;
+
+pct
+69.73670334305902
+
+-- razonamiento:
+So about 69.74%. Need to round maybe to 69.7% or 69.74%. Provide answer in Spanish, mention view used, and note that retencion is 1 if they matriculated in next semester. Also mention that the calculation uses v_target_desercion_temprana which already excludes 2019. Provide final answer.
+
+-- conclusion (paso 3):
+El 69,7 % de los estudiantes que ingresaron como nuevos en el **primer semestre de 2020** se matricularon en el semestre siguiente (el segundo semestre de 2020).
+
+**Cálculo**  
+- Se consultó la vista `v_target_desercion_temprana`, que contiene una fila por estudiante nuevo (excluye 2019) y una columna `retencion` (1 = matriculado en el semestre‑siguiente).  
+- Se filtró por `anio_ingreso = 2020` y `semestre_ingreso = 1`.  
+- Total de nuevos: 28 447.  
+- Retenidos: 19 838.  
+- Porcentaje: \( \frac{19\,838}{28\,447}\times100 = 69.74\% \).
+
+**Vista utilizada**: `v_target_desercion_temprana`.  
+**Suposiciones**: se asume que la columna `retencion` indica correctamente la matrícula en el semestre inmediato siguiente.
+TIEMPO_TOTAL_S: 9.6

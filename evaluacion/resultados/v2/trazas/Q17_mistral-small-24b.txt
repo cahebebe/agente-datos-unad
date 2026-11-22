@@ -1,0 +1,26 @@
+PREGUNTA (Q17): ¿Qué porcentaje de los estudiantes que respondieron la encuesta de caracterización en 2025 reside en zona urbana y qué porcentaje en zona rural?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:45:51-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_encuesta_2025 AS SELECT e.id_estudiante, e.zona_de_residencia FROM v_encuesta e WHERE e.periodo_anio = 2025 AND e.zona_de_residencia IS NOT NULL
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT zona_de_residencia, COUNT(*) AS cantidad FROM temp_encuesta_2025 GROUP BY zona_de_residencia
+
+zona_de_residencia	cantidad
+1	68141
+2	21439
+
+-- SQL [paso 3]:
+SELECT COUNT(*) AS total FROM temp_encuesta_2025
+
+total
+89580
+
+-- conclusion (paso 4):
+En 2025, el 76.07% de los estudiantes que respondieron la encuesta de caracterización residen en zona urbana, mientras que el 23.93% residen en zona rural.
+
+Fuente: `v_encuesta`
+TIEMPO_TOTAL_S: 44.7

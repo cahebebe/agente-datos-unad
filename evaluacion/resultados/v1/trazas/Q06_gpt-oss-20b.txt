@@ -1,0 +1,15 @@
+PREGUNTA (Q6): ¿Cuántas zonas distintas aparecen en los registros de matrícula?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:09:19-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT zona_residencia) AS num_zonas FROM v_matricula;
+
+num_zonas
+2
+
+-- razonamiento:
+It returns 2 zones. That likely corresponds to Urbana and Rural. So answer: 2 zones.
+
+-- conclusion (paso 2):
+En los registros de matrícula aparecen **2 zonas distintas** (Urbana y Rural).
+TIEMPO_TOTAL_S: 3.3

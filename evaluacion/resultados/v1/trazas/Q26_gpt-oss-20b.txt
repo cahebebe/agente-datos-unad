@@ -1,0 +1,240 @@
+PREGUNTA (Q26): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:13:05-05:00
+-- SQL [paso 1]:
+WITH new_2021_sem2 AS (
+  SELECT s.id_estudiante, s.anio, s.semestre, s.retencion
+  FROM v_target_desercion_secuencial s
+  WHERE s.anio = 2021 AND s.semestre = 2 AND s.es_nuevo_confiable = 1
+), joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN periodo p ON p.anio = n.anio AND p.semestre = n.semestre
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id = p.periodo_id
+)
+SELECT nf.nivel_id, nf.nivel, COUNT(*) AS total, SUM(CASE WHEN nf.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN nf.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined nf
+JOIN nivel_formacion nf2 ON nf2.nivel_id = nf.nivel_id
+GROUP BY nf.nivel_id, nf.nivel
+ORDER BY nf.nivel_id;
+
+ERROR SQL: no such column: nf.nivel
+
+-- SQL [paso 2]:
+WITH new_2021_sem2 AS (
+  SELECT s.id_estudiante, s.anio, s.semestre, s.retencion
+  FROM v_target_desercion_secuencial s
+  WHERE s.anio = 2021 AND s.semestre = 2 AND s.es_nuevo_confiable = 1
+), joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN periodo p ON p.anio = n.anio AND p.semestre = n.semestre
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id = p.periodo_id
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 3]:
+WITH period AS (
+  SELECT periodo_id FROM periodo WHERE anio = 2021 AND semestre = 2
+), new_2021_sem2 AS (
+  SELECT s.id_estudiante, s.retencion
+  FROM v_target_desercion_secuencial s
+  WHERE s.anio = 2021 AND s.semestre = 2 AND s.es_nuevo_confiable = 1
+), joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN period p ON 1=1
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id = p.periodo_id
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 4]:
+WITH period AS (
+  SELECT periodo_id FROM periodo WHERE anio = 2021 AND semestre = 2
+), new_2021_sem2 AS (
+  SELECT s.id_estudiante, s.retencion
+  FROM v_target_desercion_secuencial s
+  WHERE s.anio = 2021 AND s.semestre = 2 AND s.es_nuevo_confiable = 1
+), joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN period p ON 1=1
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id = p.periodo_id
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 5]:
+SELECT COUNT(*) FROM v_target_desercion_secuencial WHERE anio=2021 AND semestre=2 AND es_nuevo_confiable=1;
+
+COUNT(*)
+18396
+
+-- SQL [paso 6]:
+CREATE TEMP VIEW new_2021_sem2 AS SELECT * FROM v_target_desercion_secuencial WHERE anio=2021 AND semestre=2 AND es_nuevo_confiable=1;
+
+WITH period AS (SELECT periodo_id FROM periodo WHERE anio=2021 AND semestre=2), joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN period p ON 1=1
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id = p.periodo_id
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- SQL [paso 7]:
+CREATE TEMP VIEW new_2021_sem2 AS SELECT * FROM v_target_desercion_secuencial WHERE anio=2021 AND semestre=2 AND es_nuevo_confiable=1;
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 8]:
+WITH period AS (SELECT periodo_id FROM periodo WHERE anio=2021 AND semestre=2), joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN period p ON 1=1
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id = p.periodo_id
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 9]:
+SELECT periodo_id FROM periodo WHERE anio=2021 AND semestre=2;
+
+periodo_id
+954
+955
+
+-- SQL [paso 10]:
+WITH joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN matricula m ON m.id_estudiante = n.id_estudiante AND m.periodo_id IN (954,955)
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 11]:
+CREATE TEMP TABLE new_2021_sem2 AS SELECT * FROM v_target_desercion_secuencial WHERE anio=2021 AND semestre=2 AND es_nuevo_confiable=1;
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- SQL [paso 12]:
+CREATE TEMP VIEW mat_2021_sem2 AS SELECT * FROM matricula WHERE periodo_id IN (954,955);
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 13]:
+WITH joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2 n
+  JOIN mat_2021_sem2 m ON m.id_estudiante = n.id_estudiante
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 14]:
+CREATE TEMP VIEW new_2021_sem2_simple AS SELECT id_estudiante, retencion FROM v_target_desercion_secuencial WHERE anio=2021 AND semestre=2 AND es_nuevo_confiable=1;
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 15]:
+WITH joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2_simple n
+  JOIN mat_2021_sem2 m ON m.id_estudiante = n.id_estudiante
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 16]:
+CREATE TEMP VIEW mat_2021_sem2_simple AS SELECT id_estudiante, nivel_id FROM matricula WHERE periodo_id IN (954,955);
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 17]:
+WITH joined AS (
+  SELECT n.id_estudiante, n.retencion, m.nivel_id
+  FROM new_2021_sem2_simple n
+  JOIN mat_2021_sem2_simple m ON m.id_estudiante = n.id_estudiante
+)
+SELECT j.nivel_id, nf.nombre AS nivel, COUNT(*) AS total, SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END) AS retained, ROUND(100.0*SUM(CASE WHEN j.retencion=1 THEN 1 ELSE 0 END)/COUNT(*),2) AS pct_retention
+FROM joined j
+JOIN nivel_formacion nf ON nf.nivel_id = j.nivel_id
+GROUP BY j.nivel_id, nf.nombre
+ORDER BY j.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 18]:
+SELECT m.nivel_id, COUNT(*) AS total, SUM(CASE WHEN n.retencion=1 THEN 1 ELSE 0 END) AS retained
+FROM new_2021_sem2_simple n
+JOIN mat_2021_sem2_simple m ON m.id_estudiante = n.id_estudiante
+GROUP BY m.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 19]:
+SELECT m.nivel_id, COUNT(*) AS total, SUM(CASE WHEN n.retencion=1 THEN 1 ELSE 0 END) AS retained
+FROM (SELECT id_estudiante, retencion FROM v_target_desercion_secuencial WHERE anio=2021 AND semestre=2 AND es_nuevo_confiable=1) n
+JOIN mat_2021_sem2_simple m ON m.id_estudiante = n.id_estudiante
+GROUP BY m.nivel_id;
+
+ERROR SQL: la consulta supero 120 s y se cancelo; acotala con filtros o JOIN por clave.
+
+-- SQL [paso 20]:
+SELECT m.nivel_id, COUNT(*) AS total, SUM(CASE WHEN t.retencion=1 THEN 1 ELSE 0 END) AS retained
+FROM v_target_desercion_temprana t
+JOIN matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo
+WHERE t.anio_ingreso = 2021 AND t.semestre_ingreso = 2
+GROUP BY m.nivel_id;
+
+nivel_id	total	retained
+2	15109	10661
+3	440	312
+4	2614	1609
+5	234	166
+
+-- se alcanzo el limite de 20 pasos sin una conclusion final.
+TIEMPO_TOTAL_S: 1272.8

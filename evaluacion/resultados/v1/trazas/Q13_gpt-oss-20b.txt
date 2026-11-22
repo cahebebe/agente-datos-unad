@@ -1,0 +1,67 @@
+PREGUNTA (Q13): En las encuestas de caracterización de 2024, ¿cuántos estudiantes de cada zona de la UNAD manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:10:14-05:00
+-- SQL [paso 1]:
+SELECT id, valor FROM dim_servicio_internet ORDER BY id;
+
+id	valor
+1	Permanente (sin interrupciones)
+2	No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)
+3	Intermitente (servicio interrumpido)
+
+-- SQL [paso 2]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2024 ORDER BY periodo_id;
+
+periodo_id	etiqueta	anio	semestre
+1701	16-01	2024	1
+1702	16-02	2024	1
+1703	08-03	2024	1
+1704	16-04	2024	2
+1705	16-05	2024	2
+
+-- SQL [paso 3]:
+SELECT z.valor AS zona, COUNT(DISTINCT e.id_estudiante) AS n_estudiantes
+FROM encuesta_respuesta e
+JOIN dim_zona z ON z.id = e.zona
+WHERE e.periodo_id IN (1701,1702,1703,1704,1705)
+  AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 2
+GROUP BY z.valor
+ORDER BY n_estudiantes DESC;
+
+zona	n_estudiantes
+Zona Caribe	868
+Zona Occidente	698
+Zona Sur	537
+Zona Centro Boyacá	501
+Zona Centro Bogotá Cundinamarca	462
+Zona Amazonía Orinoquía	455
+Zona Centro Sur	364
+Zona CentroOriente	324
+
+-- razonamiento:
+We need to ensure k-anonymity: groups with less than 5 students should be aggregated. All counts are >5. Good.
+
+But we need to ensure we are counting students who "manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)". That is exactly servicio_internet=2. Good.
+
+We should also consider that some students may have multiple characterization surveys in 2024? But each student may have multiple characterization types. But we count distinct students. The question: "En las encuestas de caracterización de 2024, ¿cuántos estudiantes de cada zona de la UNAD manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)?" So we count distinct students per zone. Good.
+
+We should also consider that some students may have multiple characterization surveys in 2024, but we count them once. We used DISTINCT id_estudiante. Good.
+
+Now produce answer in Spanish, brief, with numbers. Also mention that counts aggregated by zone. Provide table.
+
+-- conclusion (paso 4):
+**Estudiantes de 2024 que reportaron que el servicio de internet en su zona de la UNAD estaba disponible solo 1‑2 días por semana**
+
+| Zona de la UNAD | Estudiantes (2024) |
+|-----------------|--------------------|
+| Zona Caribe | 868 |
+| Zona Occidente | 698 |
+| Zona Sur | 537 |
+| Zona Centro Boyacá | 501 |
+| Zona Centro Bogotá Cundinamarca | 462 |
+| Zona Amazonía Orinoquía | 455 |
+| Zona Centro Sur | 364 |
+| Zona CentroOriente | 324 |
+
+*Los recuentos se obtuvieron a partir de las encuestas de caracterización de 2024 (periodos 1701‑1705) y se cuentan estudiantes únicos por zona. Todos los grupos superan el umbral de 5 estudiantes, por lo que no se requiere agregación adicional.*
+TIEMPO_TOTAL_S: 11.1

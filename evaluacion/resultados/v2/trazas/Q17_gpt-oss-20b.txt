@@ -1,0 +1,63 @@
+PREGUNTA (Q17): ¿Qué porcentaje de los estudiantes que respondieron la encuesta de caracterización en 2025 reside en zona urbana y qué porcentaje en zona rural?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:16:04-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2025 ORDER BY periodo_id;
+
+periodo_id	etiqueta	anio	semestre
+2031	16-01	2025	1
+2032	16-02	2025	1
+2033	08-03	2025	1
+2034	16-04	2025	2
+2035	16-05	2025	2
+
+-- SQL [paso 2]:
+WITH total AS (
+  SELECT COUNT(DISTINCT id_estudiante) AS total
+  FROM encuesta_respuesta e
+  JOIN periodo p ON p.periodo_id = e.periodo_id
+  WHERE p.anio = 2025
+), grouped AS (
+  SELECT zr.valor AS zona, COUNT(DISTINCT e.id_estudiante) AS n
+  FROM encuesta_respuesta e
+  JOIN periodo p ON p.periodo_id = e.periodo_id
+  JOIN dim_zona_residencia zr ON zr.id = e.zona_de_residencia
+  WHERE p.anio = 2025
+  GROUP BY zr.valor
+)
+SELECT g.zona, g.n, t.total, ROUND(g.n*100.0/t.total,2) AS pct
+FROM grouped g, total t
+ORDER BY g.zona;
+
+zona	n	total	pct
+Rural	21439	89579	23.93
+Urbana	68140	89579	76.07
+
+-- razonamiento:
+So 76.07% urban, 23.93% rural. Need to ensure k-anonymity: groups with less than 5? Both groups have >5. So fine.
+
+We should double-check that we didn't miss any period id. We used p.anio=2025. That includes all period ids for 2025. Good.
+
+Now produce conclusion: 76.07% urban, 23.93% rural. Provide view used: v_encuesta? We used encuesta_respuesta directly. But we can mention we used encuesta_respuesta and dim_zona_residencia. Provide percentages.
+
+Let's craft final answer.
+
+-- conclusion (paso 3):
+**Respuesta**
+
+En 2025, de los estudiantes que completaron la encuesta de caracterización, el 76,07 % residía en zona urbana y el 23,93 % en zona rural.
+
+| Zona | Estudiantes | % de total |
+|------|-------------|------------|
+| Urbana | 68 140 | 76,07 % |
+| Rural  | 21 439 | 23,93 % |
+
+**Cómo se obtuvo**
+
+1. Se filtró la tabla `encuesta_respuesta` por los periodos del año 2025 (`p.anio = 2025`).
+2. Se unió con `dim_zona_residencia` para obtener el nombre de la zona (`valor`).
+3. Se contó el número de estudiantes distintos (`COUNT(DISTINCT id_estudiante)`) por zona.
+4. Se calculó el total de estudiantes distintos en 2025 y se derivó el porcentaje para cada zona.
+
+No se encontraron grupos con menos de 5 estudiantes, por lo que la respuesta cumple con la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 13.4

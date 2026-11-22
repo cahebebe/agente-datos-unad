@@ -1,0 +1,19 @@
+PREGUNTA (Q29): ¿Qué porcentaje de los estudiantes que ingresaron por primera vez en 2025 se matriculó en el semestre siguiente a su ingreso?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:07:14-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW cohorte_2025 AS SELECT id_estudiante, retencion FROM v_target_desercion_temprana WHERE anio_ingreso = 2025
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total_estudiantes, SUM(retencion) AS total_retencion FROM cohorte_2025
+
+total_estudiantes	total_retencion
+88629	73874
+
+-- conclusion (paso 3):
+Para el año 2025, el 83.36% de los estudiantes que ingresaron por primera vez se matriculó en el semestre siguiente a su ingreso.
+
+Vista utilizada: `v_target_desercion_temprana`.
+TIEMPO_TOTAL_S: 32.4

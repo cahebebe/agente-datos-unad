@@ -1,0 +1,117 @@
+PREGUNTA (Q20): Entre los estudiantes que respondieron la encuesta de caracterización en 2025, ¿cuántos hay en cada rango de edad: menores de 19 años, de 19 a 24, de 25 a 30, de 31 a 35 y mayores de 35?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:11:49-05:00
+-- SQL [paso 1]:
+SELECT c.id_estudiante, m.edad FROM caracterizacion c JOIN matricula m ON c.id_estudiante=m.id_estudiante AND c.periodo_id=m.periodo_id WHERE c.periodo_id=2025;
+
+(sin filas)
+
+-- SQL [paso 2]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2025;
+
+periodo_id	etiqueta	anio	semestre
+2031	16-01	2025	1
+2032	16-02	2025	1
+2033	08-03	2025	1
+2034	16-04	2025	2
+2035	16-05	2025	2
+
+-- SQL [paso 3]:
+SELECT c.id_estudiante, m.edad FROM caracterizacion c JOIN matricula m ON c.id_estudiante=m.id_estudiante AND c.periodo_id=m.periodo_id WHERE c.periodo_id IN (2031,2032,2033,2034,2035);
+
+id_estudiante	edad
+72783	38
+72783	38
+72783	38
+72783	38
+72783	38
+72783	38
+72783	38
+1307149	42
+1307149	42
+1307149	42
+1307149	42
+1307149	42
+1307149	42
+1307149	42
+1311106	27
+1311106	27
+1311106	27
+1311106	27
+1311106	27
+1311106	27
+1311106	27
+1335202	26
+1335202	26
+1335202	26
+1335202	26
+1335202	26
+1335202	26
+1335202	26
+1339254	52
+1339254	52
+1339254	52
+1339254	52
+1339254	52
+1339254	52
+1339254	52
+84833	33
+84833	33
+84833	33
+84833	33
+1301511	30
+1301511	30
+1301511	30
+1301511	30
+1307934	35
+1307934	35
+1307934	35
+1307934	35
+1308085	46
+1308085	46
+1308085	46
+... (truncado a 50 filas, agrega WHERE/GROUP BY/LIMIT para acotar)
+
+-- SQL [paso 4]:
+SELECT
+  CASE
+    WHEN m.edad < 19 THEN '<19'
+    WHEN m.edad BETWEEN 19 AND 24 THEN '19-24'
+    WHEN m.edad BETWEEN 25 AND 30 THEN '25-30'
+    WHEN m.edad BETWEEN 31 AND 35 THEN '31-35'
+    ELSE '>35'
+  END AS age_range,
+  COUNT(DISTINCT c.id_estudiante) AS count
+FROM caracterizacion c
+JOIN matricula m ON c.id_estudiante=m.id_estudiante AND c.periodo_id=m.periodo_id
+WHERE c.periodo_id IN (2031,2032,2033,2034,2035)
+GROUP BY age_range
+ORDER BY age_range;
+
+age_range	count
+19-24	29794
+25-30	19967
+31-35	10893
+<19	14529
+>35	11210
+
+-- razonamiento:
+We have counts. Need to ensure k-anonymity: groups with less than 5? All counts >5. So fine.
+
+We should double-check that we didn't double count students who responded in multiple periods. We used COUNT(DISTINCT c.id_estudiante). That counts each student once even if multiple periods. Good.
+
+Now produce answer in Spanish, brief, with numbers.
+
+-- conclusion (paso 5):
+En 2025, los estudiantes que completaron la encuesta de caracterización se distribuyen por edad de la siguiente manera:
+
+| Rango de edad | Número de estudiantes |
+|---------------|------------------------|
+| Menores de 19 años | 14 529 |
+| 19 a 24 años | 29 794 |
+| 25 a 30 años | 19 967 |
+| 31 a 35 años | 10 893 |
+| Mayores de 35 años | 11 210 |
+
+Estos totales se obtuvieron contando cada estudiante una sola vez (por su identificación única) y agrupándolos según su edad registrada en la matrícula correspondiente al mismo periodo de caracterización.
+TIEMPO_TOTAL_S: 16.3

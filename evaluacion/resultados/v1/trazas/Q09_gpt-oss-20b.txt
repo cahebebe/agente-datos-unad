@@ -1,0 +1,30 @@
+PREGUNTA (Q9): ¿Qué porcentaje de las encuestas de caracterización respondidas en 2025 corresponde a mujeres?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:09:30-05:00
+-- SQL [paso 1]:
+SELECT * FROM dim_sexo;
+
+sexo_id	codigo	nombre
+1	M	Masculino
+2	F	Femenino
+3	I	Intersexual
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS total FROM v_caracterizacion WHERE periodo_anio=2025;
+
+total
+449709
+
+-- SQL [paso 3]:
+SELECT COUNT(*) AS female FROM v_caracterizacion WHERE periodo_anio=2025 AND sexo=2;
+
+female
+259357
+
+-- razonamiento:
+Compute percentage: 259357 / 449709 * 100. Let's compute.259357 / 449709 = 0.5767 approx. Multiply by 100 = 57.67%. Let's compute precisely.259357 / 449709 = 0.5767... Let's compute with more precision: 259357*100 / 449709.259357*100 = 25935700. Divide by 449709. 449709*57 = 256,? Let's compute: 449709*57 = 449709*50 + 449709*7 = 22,485,450 + 3,147,963 = 25,633,413. 25935700 - 25633413 = 3,022,? Wait difference: 25,935,700 - 25,633,413 = 302,287. 449709*0.67 = 301,? 449709*0.67 = 301,? 449709*0.67 = 449709*67/100 = 30,? Let's compute: 449709*67 = 449709*60 + 449709*7 = 26,982,540 + 3,147,963 = 30,130,503. Divide by 100 = 301,305.03. So 57.67% gives 25,935,700? Wait we had 25,935,700? Actually 25935700. Subtract 25,633,413 = 302,287. 301,305 difference 982. So 57.67% is close. Let's compute more precisely: 25935700 / 449709 =? Use calculator: 449709 goes into 25935700 about 57.67. So answer ~57.7%. We'll round to one decimal: 57.7%. Provide answer in Spanish.
+
+-- conclusion (paso 4):
+En 2025 se registraron **449 709** encuestas de caracterización.  
+De ellas, **259 357** fueron respondidas por estudiantes de sexo femenino, lo que representa aproximadamente **57,7 %** de todas las encuestas de ese año.
+TIEMPO_TOTAL_S: 12.7

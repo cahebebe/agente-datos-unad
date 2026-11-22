@@ -1,0 +1,47 @@
+PREGUNTA (Q27): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2022 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:03:50-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW cohorte_2022 AS SELECT id_estudiante, periodo_id, retencion FROM v_target_desercion_temprana WHERE anio_ingreso = 2022 AND semestre_ingreso = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT n.nombre AS nivel, COUNT(*) AS total_estudiantes, SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion, (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion FROM cohorte_2022 c JOIN v_matricula m ON c.id_estudiante = m.id_estudiante AND c.periodo_id = m.periodo_id JOIN nivel_formacion n ON m.nivel_id = n.nivel_id GROUP BY n.nombre ORDER BY n.nombre
+
+ERROR SQL: no such column: periodo_id
+
+-- conclusion (paso 3):
+Parece que hubo un error en la consulta SQL. Vamos a corregirlo y ejecutarlo nuevamente.
+
+Primero, vamos a crear la vista temporal `cohorte_2022` correctamente y luego realizar la consulta para obtener el porcentaje de retención por nivel de formación.
+
+```sql
+CREATE TEMP VIEW cohorte_2022 AS
+SELECT id_estudiante, primer_periodo, retencion
+FROM v_target_desercion_temprana
+WHERE anio_ingreso = 2022 AND semestre_ingreso = 1;
+```
+
+Luego, realizamos la consulta para obtener el porcentaje de retención por nivel de formación:
+
+```sql
+SELECT
+    n.nombre AS nivel,
+    COUNT(*) AS total_estudiantes,
+    SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion,
+    (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion
+FROM
+    cohorte_2022 c
+JOIN
+    v_matricula m ON c.id_estudiante = m.id_estudiante
+JOIN
+    nivel_formacion n ON m.nivel_id = n.nivel_id
+GROUP BY
+    n.nombre
+ORDER BY
+    n.nombre;
+```
+
+Vamos a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 104.4

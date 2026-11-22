@@ -1,0 +1,24 @@
+PREGUNTA (Q11): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2025 en cada zona de la UNAD (zona de matrícula)?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:39:31-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2025 AS SELECT id_estudiante, zona FROM v_target_desercion_temprana WHERE anio_ingreso = 2025 AND es_nuevo_confiable = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT zona, COUNT(*) AS cantidad_estudiantes FROM nuevos_2025 GROUP BY zona ORDER BY cantidad_estudiantes DESC
+
+ERROR SQL: no such column: zona
+
+-- conclusion (paso 3):
+Parece que la columna `zona` no existe en la vista `v_target_desercion_temprana`. Vamos a verificar las columnas disponibles en esta vista y ajustar la consulta en consecuencia.
+
+Primero, vamos a listar las columnas de la vista `v_target_desercion_temprana`:
+
+```sql
+PRAGMA table_info(v_target_desercion_temprana);
+```
+
+Luego, ajustaremos la consulta para usar la columna correcta que representa la zona de matrícula.
+TIEMPO_TOTAL_S: 43.2

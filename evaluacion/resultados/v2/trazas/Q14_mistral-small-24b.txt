@@ -1,0 +1,38 @@
+PREGUNTA (Q14): En las encuestas de caracterización de 2024, ¿cuántos estudiantes manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana) en cada periodo académico?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:42:17-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_encuestas_2024 AS SELECT e.id_estudiante, e.periodo_id, e.el_lugar_donde_reside_cuenta_con_servicio_de_int FROM v_encuesta e WHERE e.anio = 2024 AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT COUNT(*) AS estudiantes_sin_internet, periodo_etiqueta FROM temp_encuestas_2024 GROUP BY periodo_etiqueta ORDER BY periodo_etiqueta
+
+ERROR SQL: no such column: e.anio
+
+-- conclusion (paso 3):
+Parece que la columna `anio` no existe en la vista `v_encuesta`. Vamos a corregir esto y usar la columna `periodo_etiqueta` para filtrar los periodos de 2024.
+
+Primero, crearemos una vista temporal que filtre los periodos de 2024 y luego contaremos los estudiantes que manifestaron no contar con servicio de internet.
+
+```sql
+CREATE TEMP VIEW temp_encuestas_2024 AS
+SELECT e.id_estudiante, e.periodo_id, e.el_lugar_donde_reside_cuenta_con_servicio_de_int, p.etiqueta AS periodo_etiqueta
+FROM v_encuesta e
+JOIN periodo p ON p.periodo_id = e.periodo_id
+WHERE p.etiqueta LIKE '24-%'
+AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 1;
+```
+
+Luego, contaremos los estudiantes por periodo:
+
+```sql
+SELECT COUNT(*) AS estudiantes_sin_internet, periodo_etiqueta
+FROM temp_encuestas_2024
+GROUP BY periodo_etiqueta
+ORDER BY periodo_etiqueta;
+```
+
+Voy a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 83.7

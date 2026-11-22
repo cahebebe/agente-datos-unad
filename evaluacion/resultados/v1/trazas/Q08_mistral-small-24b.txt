@@ -1,0 +1,12 @@
+PREGUNTA (Q8): ¿Cuántos estudiantes distintos de estrato 1 o 2, según el estrato registrado en la matrícula, estuvieron matriculados en 2022?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:37:21-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS estudiantes_estrato_1_2_2022 FROM v_matricula WHERE estrato_norm IN (1, 2) AND periodo_anio = 2022
+
+estudiantes_estrato_1_2_2022
+122298
+
+-- conclusion (paso 2):
+Hubo 122,298 estudiantes distintos de estrato 1 o 2, según el estrato registrado en la matrícula, que estuvieron matriculados en 2022.
+TIEMPO_TOTAL_S: 23.0

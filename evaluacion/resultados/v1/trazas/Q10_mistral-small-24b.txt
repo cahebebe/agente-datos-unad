@@ -1,0 +1,12 @@
+PREGUNTA (Q10): ¿Cuántas matrículas se registraron en el periodo académico 16-01 de 2024?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:38:09-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) FROM v_matricula WHERE periodo_etiqueta = '16-01' AND periodo_anio = 2024
+
+COUNT(*)
+139620
+
+-- conclusion (paso 2):
+En el periodo académico 16-01 de 2024, se registraron 139,620 matrículas.
+TIEMPO_TOTAL_S: 16.5

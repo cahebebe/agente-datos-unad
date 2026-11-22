@@ -1,0 +1,66 @@
+PREGUNTA (Q16): ¿Cuántos estudiantes distintos matriculados en 2025 son mujeres, cuántos hombres y cuántos intersexuales, y qué porcentaje representa cada grupo?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:15:48-05:00
+-- SQL [paso 1]:
+SELECT periodo_id, etiqueta, anio, semestre, tipo_id FROM periodo WHERE anio=2025 ORDER BY periodo_id;
+
+periodo_id	etiqueta	anio	semestre	tipo_id
+2031	16-01	2025	1	1
+2032	16-02	2025	1	1
+2033	08-03	2025	1	2
+2034	16-04	2025	2	1
+2035	16-05	2025	2	1
+
+-- SQL [paso 2]:
+SELECT sx.nombre AS sexo, COUNT(DISTINCT id_estudiante) AS cnt FROM v_matricula vm JOIN dim_sexo sx ON sx.sexo_id = vm.sexo WHERE vm.periodo_id IN (2031,2032,2033,2034,2035) GROUP BY sx.nombre;
+
+sexo	cnt
+Femenino	159554
+Intersexual	37
+Masculino	99041
+
+-- SQL [paso 3]:
+SELECT SUM(cnt) AS total FROM (SELECT COUNT(DISTINCT id_estudiante) AS cnt FROM v_matricula WHERE periodo_id IN (2031,2032,2033,2034,2035));
+
+total
+258879
+
+-- SQL [paso 4]:
+SELECT sx.nombre AS sexo, COUNT(DISTINCT vm.id_estudiante) AS cnt FROM v_matricula vm JOIN dim_sexo sx ON sx.sexo_id = vm.sexo WHERE vm.periodo_id IN (2031,2032,2033,2034,2035) GROUP BY sx.nombre;
+
+sexo	cnt
+Femenino	159554
+Intersexual	37
+Masculino	99041
+
+-- SQL [paso 5]:
+SELECT sx.nombre AS sexo, COUNT(DISTINCT vm.id_estudiante) AS cnt, ROUND(100.0*COUNT(DISTINCT vm.id_estudiante)/258632,2) AS pct FROM v_matricula vm JOIN dim_sexo sx ON sx.sexo_id = vm.sexo WHERE vm.periodo_id IN (2031,2032,2033,2034,2035) GROUP BY sx.nombre;
+
+sexo	cnt	pct
+Femenino	159554	61.69
+Intersexual	37	0.01
+Masculino	99041	38.29
+
+-- razonamiento:
+Check percentages sum: 61.69+38.29+0.01=99.99 due to rounding. Good.
+
+We should mention that 247 students had unknown sexo and are excluded. Provide counts and percentages.
+
+We must ensure k-anonymity: groups with less than 5? Intersexual group has 37 >5, fine. So no aggregation needed.
+
+Now produce final answer in Spanish, brief, with numbers. Also mention that counts are from v_matricula view, filtered by period 2025. Provide percentages. Also note that 247 students had unknown sexo. Provide conclusion.
+
+-- conclusion (paso 6):
+**Estudiantes matriculados en 2025 por sexo**
+
+| Género | Estudiantes | % del total con sexo conocido |
+|--------|-------------|--------------------------------|
+| Mujeres (Femenino) | 159 554 | 61.69 % |
+| Hombres (Masculino) | 99 041 | 38.29 % |
+| Intersexuales (Intersexual) | 37 | 0.01 % |
+
+*Total con sexo registrado: 258 632 estudiantes.*  
+(247 estudiantes matriculados en 2025 no tenían sexo registrado y se excluyeron de los cálculos de porcentaje).  
+
+Los datos se obtuvieron de la vista `v_matricula`, filtrando los periodos correspondientes a 2025 (2031‑2035). No se reportan grupos con menos de 5 estudiantes, por lo que la tabla cumple con la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 16.7

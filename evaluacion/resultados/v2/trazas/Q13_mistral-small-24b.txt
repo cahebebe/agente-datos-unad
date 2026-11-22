@@ -1,0 +1,18 @@
+PREGUNTA (Q13): En las encuestas de caracterización de 2024, ¿cuántos estudiantes de cada zona de la UNAD manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana)?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:41:27-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_encuestas_2024 AS SELECT e.id_estudiante, e.sexo, e.zona_de_residencia, e.el_lugar_donde_reside_cuenta_con_servicio_de_int FROM v_encuesta e WHERE e.periodo_anio = 2024 AND e.el_lugar_donde_reside_cuenta_con_servicio_de_int IN (1, 2)
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT zr.valor AS zona, COUNT(*) AS estudiantes_sin_internet FROM temp_encuestas_2024 e JOIN dim_zona_residencia zr ON zr.id = e.zona_de_residencia GROUP BY zr.valor ORDER BY estudiantes_sin_internet DESC
+
+zona	estudiantes_sin_internet
+Urbana	47606
+Rural	11153
+
+-- conclusion (paso 3):
+En las encuestas de caracterización de 2024, 47,606 estudiantes de la zona urbana y 11,153 estudiantes de la zona rural manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana).
+TIEMPO_TOTAL_S: 50.0

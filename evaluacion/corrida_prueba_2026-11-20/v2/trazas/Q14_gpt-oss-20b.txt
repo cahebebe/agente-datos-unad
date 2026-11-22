@@ -1,0 +1,62 @@
+PREGUNTA (Q14): En las encuestas de caracterización de 2024, ¿cuántos estudiantes manifestaron no contar con servicio de internet (servicio disponible solo 1 o 2 días por semana) en cada periodo académico?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:05:30-05:00
+-- SQL [paso 1]:
+SELECT id, valor FROM dim_servicio_internet LIMIT 20;
+
+id	valor
+1	Permanente (sin interrupciones)
+2	No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)
+3	Intermitente (servicio interrumpido)
+
+-- SQL [paso 2]:
+SELECT periodo_id, etiqueta, anio, semestre FROM periodo WHERE anio=2024 ORDER BY periodo_id;
+
+periodo_id	etiqueta	anio	semestre
+1701	16-01	2024	1
+1702	16-02	2024	1
+1703	08-03	2024	1
+1704	16-04	2024	2
+1705	16-05	2024	2
+
+-- SQL [paso 3]:
+SELECT e.periodo_id, p.etiqueta, COUNT(DISTINCT e.id_estudiante) AS cnt
+FROM encuesta_respuesta e
+JOIN periodo p ON p.periodo_id = e.periodo_id
+WHERE e.el_lugar_donde_reside_cuenta_con_servicio_de_int = 2
+  AND e.periodo_id IN (1701,1702,1703,1704,1705)
+GROUP BY e.periodo_id, p.etiqueta
+ORDER BY e.periodo_id;
+
+periodo_id	etiqueta	cnt
+1701	16-01	1858
+1702	16-02	634
+1703	08-03	133
+1704	16-04	1470
+1705	16-05	114
+
+-- razonamiento:
+We have counts. But we need to ensure k-anonymity: groups with less than 5 students should be aggregated. The smallest count is 133 for 08-03, which is >5. So no issue. All counts >5. So we can report.
+
+But we need to double-check that we didn't miss any period. Are there any other 2024 periods? The list shows 5. Good.
+
+Now produce conclusion: In 2024, the number of students who reported having internet service only 1 or 2 days per week (i.e., no service) were: 1,658? Wait we have counts per period. Provide each period. Also mention that we used v_encuesta? We used encuesta_respuesta directly. But we can mention we used encuesta_respuesta table. The view v_encuesta could also be used. But we used direct table. It's fine.
+
+We should also mention that we used the dimension value 2. Provide counts.
+
+Let's produce final answer in Spanish, brief, with numbers.
+
+-- conclusion (paso 4):
+**Estudiantes que reportaron “no contar con servicio de internet (solo 1‑2 días por semana)” en 2024**
+
+| Periodo académico | Código periodo | Cantidad de estudiantes |
+|-------------------|----------------|--------------------------|
+| 16‑01 2024 | 1701 | 1 858 |
+| 16‑02 2024 | 1702 |   634 |
+| 08‑03 2024 | 1703 |   133 |
+| 16‑04 2024 | 1704 | 1 470 |
+| 16‑05 2024 | 1705 |   114 |
+
+**Fuente y método**  
+Se consultó la tabla `encuesta_respuesta`, filtrando por los periodos de 2024 (`periodo_id` = 1701‑1705) y por el valor de la dimensión `el_lugar_donde_reside_cuenta_con_servicio_de_int` que corresponde a “No cuenta con el servicio (con servicio disponible 1 o 2 días por semana)” (código 2). Se contó el número de `id_estudiante` distintos por periodo. Todos los grupos superan el umbral de 5 estudiantes, por lo que no se requiere agregación adicional.
+TIEMPO_TOTAL_S: 16.6

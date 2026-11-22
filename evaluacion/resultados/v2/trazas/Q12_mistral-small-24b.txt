@@ -1,0 +1,37 @@
+PREGUNTA (Q12): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en 2020 en cada zona de la UNAD (zona de matrícula)?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:40:15-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2020 AS SELECT id_estudiante, zona FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND es_nuevo_confiable = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT zona, COUNT(*) AS cantidad FROM nuevos_2020 GROUP BY zona ORDER BY cantidad DESC
+
+ERROR SQL: no such column: zona
+
+-- conclusion (paso 3):
+Parece que la columna `zona` no está presente en la vista `v_target_desercion_temprana`. Vamos a corregir esto utilizando la columna correcta `zona_matricula_id` y luego uniendo con la tabla `dim_zona_matricula` para obtener el nombre de la zona.
+
+Primero, creamos una vista temporal con los estudiantes nuevos de 2020 y sus zonas de matrícula:
+
+```sql
+CREATE TEMP VIEW nuevos_2020 AS
+SELECT t.id_estudiante, t.zona_matricula_id
+FROM v_target_desercion_temprana t
+WHERE t.anio_ingreso = 2020 AND t.es_nuevo_confiable = 1;
+```
+
+Luego, unimos esta vista con la tabla `dim_zona_matricula` para obtener los nombres de las zonas y contamos la cantidad de estudiantes nuevos por zona:
+
+```sql
+SELECT zm.valor AS zona, COUNT(*) AS cantidad
+FROM nuevos_2020 n
+JOIN dim_zona_matricula zm ON n.zona_matricula_id = zm.id
+GROUP BY zm.valor
+ORDER BY cantidad DESC;
+```
+
+Voy a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 72.7

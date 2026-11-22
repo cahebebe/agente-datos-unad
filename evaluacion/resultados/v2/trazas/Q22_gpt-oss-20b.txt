@@ -1,0 +1,37 @@
+PREGUNTA (Q22): ¿Qué porcentaje de los estudiantes nuevos se matriculó en el semestre siguiente, para las cohortes que ingresaron en el segundo semestre de 2020, en el primero y el segundo de 2021 y en el primero de 2022?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:17:09-05:00
+-- SQL [paso 1]:
+SELECT anio_ingreso, semestre_ingreso, COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE (anio_ingreso=2020 AND semestre_ingreso=2) OR (anio_ingreso=2021 AND semestre_ingreso IN (1,2)) OR (anio_ingreso=2022 AND semestre_ingreso=1) GROUP BY anio_ingreso, semestre_ingreso;
+
+anio_ingreso	semestre_ingreso	total	retained
+2020	2	20078	13071
+2021	1	28374	21801
+2021	2	18396	12747
+2022	1	29674	19233
+
+-- SQL [paso 2]:
+SELECT anio_ingreso, semestre_ingreso, total, retained, ROUND(100.0*retained/total,2) AS pct_retention FROM (SELECT anio_ingreso, semestre_ingreso, COUNT(*) AS total, SUM(retencion) AS retained FROM v_target_desercion_temprana WHERE (anio_ingreso=2020 AND semestre_ingreso=2) OR (anio_ingreso=2021 AND semestre_ingreso IN (1,2)) OR (anio_ingreso=2022 AND semestre_ingreso=1) GROUP BY anio_ingreso, semestre_ingreso) t;
+
+anio_ingreso	semestre_ingreso	total	retained	pct_retention
+2020	2	20078	13071	65.1
+2021	1	28374	21801	76.83
+2021	2	18396	12747	69.29
+2022	1	29674	19233	64.81
+
+-- conclusion (paso 3):
+**Tasa de retención de los estudiantes nuevos**  
+(“se matriculó en el semestre siguiente” = `retencion = 1` en `v_target_desercion_temprana`)
+
+| Cohorte (semestre de ingreso) | Estudiantes nuevos | Retenidos | % Retención |
+|------------------------------|--------------------|-----------|-------------|
+| 2020‑2 (segundo semestre 2020) | 20 078 | 13 071 | **65.1 %** |
+| 2021‑1 (primer semestre 2021) | 28 374 | 21 801 | **76.83 %** |
+| 2021‑2 (segundo semestre 2021) | 18 396 | 12 747 | **69.29 %** |
+| 2022‑1 (primer semestre 2022) | 29 674 | 19 233 | **64.81 %** |
+
+**Conclusión**  
+Los estudiantes que ingresaron en el primer semestre de 2021 mostraron la mayor tasa de retención (≈ 77 %), mientras que los que ingresaron en el segundo semestre de 2020 y el primer semestre de 2022 tuvieron tasas de retención de alrededor del 65 %. La segunda cohorte de 2021 (segundo semestre) tuvo una retención intermedia (~ 69 %).  
+
+*Fuente utilizada:* vista `v_target_desercion_temprana`, que ya filtra los estudiantes nuevos (años > 2019) y marca la retención en el semestre siguiente.*
+TIEMPO_TOTAL_S: 11.5

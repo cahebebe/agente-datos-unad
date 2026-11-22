@@ -1,0 +1,16 @@
+PREGUNTA (Q7): ¿Cuántos estudiantes nuevos ingresaron a la UNAD en el primer semestre de 2025?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:04:41-05:00
+-- SQL [paso 1]:
+SELECT COUNT(*) FROM v_target_desercion_temprana WHERE anio_ingreso=2025 AND semestre_ingreso=1;
+
+COUNT(*)
+38229
+
+-- razonamiento:
+So 38,229 new students in first semester 2025. Need to ensure no groups <5? Not relevant. Provide answer.
+
+-- conclusion (paso 2):
+En el primer semestre de 2025 la UNAD recibió **38 229 estudiantes nuevos**.  
+Esta cifra se obtuvo contando los registros de la vista `v_target_desercion_temprana`, que registra el primer periodo de ingreso de cada estudiante (excluyendo el año 2019 por censura). Se filtró por `anio_ingreso = 2025` y `semestre_ingreso = 1`.
+TIEMPO_TOTAL_S: 4.5

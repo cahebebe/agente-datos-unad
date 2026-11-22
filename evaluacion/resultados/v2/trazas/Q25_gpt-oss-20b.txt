@@ -1,0 +1,54 @@
+PREGUNTA (Q25): ¿Qué porcentaje de los estudiantes nuevos del primer semestre de 2021 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:20:14-05:00
+-- SQL [paso 1]:
+SELECT nivel, COUNT(*) as total, SUM(retencion) as retained FROM v_target_desercion_temprana t JOIN v_matricula m ON m.matricula_id = t.matricula_id WHERE t.primer_periodo IN (SELECT periodo_id FROM periodo WHERE anio=2021 AND semestre=1) GROUP BY nivel;
+
+ERROR SQL: no such column: t.matricula_id
+
+-- SQL [paso 2]:
+SELECT m.nivel, COUNT(*) as total, SUM(t.retencion) as retained FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.primer_periodo IN (SELECT periodo_id FROM periodo WHERE anio=2021 AND semestre=1) GROUP BY m.nivel;
+
+nivel	total	retained
+Especializacion	776	567
+Maestria	371	272
+Profesional	23408	18467
+Tecnologica	3837	2495
+
+-- SQL [paso 3]:
+SELECT m.nivel, COUNT(*) as total, SUM(t.retencion) as retained, ROUND(SUM(t.retencion)*100.0/COUNT(*),2) as pct FROM v_target_desercion_temprana t JOIN v_matricula m ON m.id_estudiante = t.id_estudiante AND m.periodo_id = t.primer_periodo WHERE t.primer_periodo IN (SELECT periodo_id FROM periodo WHERE anio=2021 AND semestre=1) GROUP BY m.nivel;
+
+nivel	total	retained	pct
+Especializacion	776	567	73.07
+Maestria	371	272	73.32
+Profesional	23408	18467	78.89
+Tecnologica	3837	2495	65.02
+
+-- razonamiento:
+Check counts: all >5. So no aggregation needed. Provide conclusion. Mention used v_target_desercion_temprana and v_matricula. Provide percentages.
+
+-- conclusion (paso 4):
+**Porcentaje de retención de los estudiantes nuevos que ingresaron en el primer semestre de 2021, desglosado por nivel de formación**
+
+| Nivel de formación | Estudiantes nuevos | Retención (matriculados en el semestre siguiente) | % de retención |
+|--------------------|--------------------|---------------------------------------------------|----------------|
+| Especialización   | 776 | 567 | **73.07 %** |
+| Maestría          | 371 | 272 | **73.32 %** |
+| Profesional       | 23 408 | 18 467 | **78.89 %** |
+| Tecnológica       | 3 837 | 2 495 | **65.02 %** |
+
+**Cómo se obtuvo la cifra**
+
+1. Se usó la vista `v_target_desercion_temprana`, que contiene la información de los estudiantes que ingresan por primera vez (primer periodo) y si se retienen en el semestre inmediatamente posterior (`retencion` = 1 o 0).  
+2. Se filtró a los registros cuyo `primer_periodo` corresponde al primer semestre de 2021 (`anio = 2021`, `semestre = 1`).  
+3. Se hizo `JOIN` con `v_matricula` (por `id_estudiante` y `periodo_id = primer_periodo`) para obtener el nivel de formación (`nivel`).  
+4. Se agruparon por nivel, contando el total de estudiantes nuevos y sumando los que se retuvieron.  
+5. Se calculó el porcentaje de retención como `retained / total * 100`.
+
+**Observaciones de privacidad**
+
+- Todos los grupos resultantes tienen más de 5 estudiantes, por lo que no se necesita agruparlos en una categoría “grupos con menos de 5”.
+- Los valores reportados son promedios y no revelan información individual.
+
+**Fuente de datos**: vistas `v_target_desercion_temprana` y `v_matricula`.
+TIEMPO_TOTAL_S: 16.3

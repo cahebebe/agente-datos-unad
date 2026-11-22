@@ -1,0 +1,59 @@
+PREGUNTA (Q20): ¿Cuántos estudiantes caracterizados en 2025 hay en cada rango de edad: menores de 19 años, de 19 a 24, de 25 a 30, de 31 a 35 y mayores de 35?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:06:39-05:00
+-- SQL [paso 1]:
+SELECT
+  CASE
+    WHEN edad < 19 THEN '<19'
+    WHEN edad BETWEEN 19 AND 24 THEN '19-24'
+    WHEN edad BETWEEN 25 AND 30 THEN '25-30'
+    WHEN edad BETWEEN 31 AND 35 THEN '31-35'
+    ELSE '>35'
+  END AS age_range,
+  COUNT(*) AS num_students
+FROM v_caracterizacion
+WHERE periodo_anio = 2025
+GROUP BY age_range
+ORDER BY age_range;
+
+ERROR SQL: no such column: edad
+
+-- SQL [paso 2]:
+SELECT
+  CASE
+    WHEN e.edad < 19 THEN '<19'
+    WHEN e.edad BETWEEN 19 AND 24 THEN '19-24'
+    WHEN e.edad BETWEEN 25 AND 30 THEN '25-30'
+    WHEN e.edad BETWEEN 31 AND 35 THEN '31-35'
+    ELSE '>35'
+  END AS age_range,
+  COUNT(DISTINCT c.id_estudiante) AS num_students
+FROM v_caracterizacion c
+JOIN encuesta_respuesta e ON e.id_estudiante = c.id_estudiante AND e.periodo_id = c.periodo_id
+WHERE c.periodo_anio = 2025
+GROUP BY age_range
+ORDER BY age_range;
+
+age_range	num_students
+19-24	29591
+25-30	19859
+31-35	10843
+<19	15178
+>35	11151
+
+-- razonamiento:
+We have counts. Need to ensure k-anonymity: all groups >5. Yes. Provide answer in Spanish, brief, mention view used. Also note that we counted distinct students. Provide numbers. Let's craft final.
+
+-- conclusion (paso 3):
+**Estudiantes caracterizados en 2025 por rango de edad**
+
+| Rango de edad | Estudiantes |
+|---------------|-------------|
+| < 19 años | 15 178 |
+| 19 – 24 años | 29 591 |
+| 25 – 30 años | 19 859 |
+| 31 – 35 años | 10 843 |
+| > 35 años | 11 151 |
+
+*Fuente:* Se consultó la vista `v_caracterizacion` (para identificar los registros de caracterización en 2025) y se unió a `encuesta_respuesta` para obtener la edad de cada estudiante. Se contó cada estudiante una sola vez (`COUNT(DISTINCT id_estudiante)`). Todos los grupos superan el umbral de 5, por lo que cumplen la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 12.8

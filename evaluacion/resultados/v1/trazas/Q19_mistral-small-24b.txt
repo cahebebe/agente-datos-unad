@@ -1,0 +1,37 @@
+PREGUNTA (Q19): ¿Cuántos programas académicos distintos (contados por nombre del programa) tuvieron estudiantes matriculados en 2025 en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:44:40-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW programas_2025 AS SELECT DISTINCT m.programa FROM v_matricula m WHERE m.periodo_anio = 2025
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT n.nombre AS nivel, COUNT(DISTINCT p.programa) AS programas_distintos FROM programas_2025 p JOIN v_matricula m ON p.programa = m.programa JOIN nivel_formacion n ON m.nivel_id = n.nivel_id GROUP BY n.nombre ORDER BY n.nombre
+
+ERROR SQL: no such column: m.nivel_id
+
+-- conclusion (paso 3):
+Parece que hubo un error en la consulta SQL debido a una columna que no existe. Vamos a corregir esto.
+
+Primero, crearemos una vista temporal que contenga los programas académicos distintos para el año 2025, incluyendo el nivel de formación. Luego, contaremos los programas distintos por nivel de formación.
+
+```sql
+CREATE TEMP VIEW programas_2025 AS
+SELECT DISTINCT m.programa, m.nivel_id
+FROM v_matricula m
+WHERE m.periodo_anio = 2025;
+```
+
+Luego, contaremos los programas distintos por nivel de formación:
+
+```sql
+SELECT n.nombre AS nivel, COUNT(DISTINCT p.programa) AS programas_distintos
+FROM programas_2025 p
+JOIN nivel_formacion n ON p.nivel_id = n.nivel_id
+GROUP BY n.nombre
+ORDER BY n.nombre;
+```
+
+Vamos a ejecutar estas consultas.
+TIEMPO_TOTAL_S: 66.0

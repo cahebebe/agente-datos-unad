@@ -1,0 +1,35 @@
+PREGUNTA (Q24): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:50:16-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW nuevos_2020 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 2 AND retencion = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+CREATE TEMP VIEW retencion_2020 AS SELECT id_estudiante, periodo_id FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 2 AND retencion = 1
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 3]:
+SELECT n.nivel, COUNT(*) AS total_nuevos, COUNT(r.id_estudiante) AS retencion FROM nuevos_2020 n LEFT JOIN retencion_2020 r ON n.id_estudiante = r.id_estudiante GROUP BY n.nivel ORDER BY n.nivel
+
+ERROR SQL: no such column: periodo_id
+
+-- SQL [paso 4]:
+CREATE TEMP VIEW nuevos_2020 AS SELECT m.id_estudiante, m.nivel_id FROM matricula m JOIN periodo p ON p.periodo_id = m.periodo_id WHERE p.anio = 2020 AND p.semestre = 2;
+
+ERROR SQL: view nuevos_2020 already exists
+
+-- SQL [paso 5]:
+DROP VIEW IF EXISTS nuevos_2020; DROP VIEW IF EXISTS retencion_2020; CREATE TEMP VIEW nuevos_2020 AS SELECT m.id_estudiante, m.nivel_id FROM matricula m JOIN periodo p ON p.periodo_id = m.periodo_id WHERE p.anio = 2020 AND p.semestre = 2; CREATE TEMP VIEW retencion_2020 AS SELECT m.id_estudiante, m.nivel_id FROM matricula m JOIN periodo p ON p.periodo_id = m.periodo_id WHERE p.anio = 2021 AND p.semestre = 1; SELECT n.nivel_id, COUNT(*) AS total_nuevos, COUNT(r.id_estudiante) AS retencion FROM nuevos_2020 n LEFT JOIN retencion_2020 r ON n.id_estudiante = r.id_estudiante GROUP BY n.nivel_id ORDER BY n.nivel_id;
+
+ERROR: solo se permite SELECT, WITH...SELECT, o CREATE TEMP VIEW ... AS SELECT.
+
+-- SQL [paso 6]:
+CREATE TEMP VIEW nuevos_2020 AS SELECT m.id_estudiante, m.nivel_id FROM matricula m JOIN periodo p ON p.periodo_id = m.periodo_id WHERE p.anio = 2020 AND p.semestre = 2;
+
+ERROR SQL: view nuevos_2020 already exists
+
+FALLA: TimeoutError: timed out
+TIEMPO_TOTAL_S: 946.6

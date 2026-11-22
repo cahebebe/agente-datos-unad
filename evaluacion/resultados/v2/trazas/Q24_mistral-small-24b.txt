@@ -1,0 +1,38 @@
+PREGUNTA (Q24): ¿Qué porcentaje de los estudiantes nuevos del segundo semestre de 2020 se matriculó en el semestre siguiente, en cada nivel de formación?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T22:58:02-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW temp_estudiantes_2020 AS SELECT id_estudiante, periodo_id, retencion FROM v_target_desercion_temprana WHERE anio_ingreso = 2020 AND semestre_ingreso = 2
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 1]:
+SELECT n.nombre AS nivel, COUNT(*) AS total_estudiantes, SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion, (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion FROM temp_estudiantes_2020 t JOIN v_matricula m ON t.id_estudiante = m.id_estudiante AND t.periodo_id = m.periodo_id JOIN nivel_formacion n ON m.nivel_id = n.nivel_id GROUP BY n.nombre ORDER BY n.nombre
+
+ERROR SQL: no such column: periodo_id
+
+-- conclusion (paso 2):
+Parece que hubo un error en la consulta SQL debido a una columna que no existe. Vamos a corregir esto y ejecutar nuevamente la consulta.
+
+Primero, crearemos una vista temporal con los estudiantes nuevos del segundo semestre de 2020 y luego calcularemos el porcentaje de retención por nivel de formación.
+
+```sql
+CREATE TEMP VIEW temp_estudiantes_2020 AS
+SELECT id_estudiante, primer_periodo, retencion
+FROM v_target_desercion_temprana
+WHERE anio_ingreso = 2020 AND semestre_ingreso = 2;
+
+SELECT
+    n.nombre AS nivel,
+    COUNT(*) AS total_estudiantes,
+    SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) AS retencion,
+    (SUM(CASE WHEN retencion = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS porcentaje_retencion
+FROM temp_estudiantes_2020 t
+JOIN v_matricula m ON t.id_estudiante = m.id_estudiante
+JOIN nivel_formacion n ON m.nivel_id = n.nivel_id
+GROUP BY n.nombre
+ORDER BY n.nombre;
+```
+
+Vamos a ejecutar esta consulta.
+TIEMPO_TOTAL_S: 99.1

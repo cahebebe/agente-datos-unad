@@ -1,0 +1,42 @@
+PREGUNTA (Q19): ¿Cuántos programas académicos distintos (contados por nombre del programa) tuvieron estudiantes matriculados en 2025 en cada nivel de formación?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:06:29-05:00
+-- SQL [paso 1]:
+SELECT nivel, COUNT(DISTINCT programa_carrera) AS num_programas
+FROM v_matricula
+WHERE periodo_anio = 2025
+GROUP BY nivel
+ORDER BY nivel;
+
+nivel	num_programas
+Especializacion	25
+Maestria	29
+Profesional	46
+Tecnologica	23
+
+-- SQL [paso 2]:
+SELECT DISTINCT nivel FROM v_matricula WHERE periodo_anio = 2025 ORDER BY nivel;
+
+nivel
+Especializacion
+Maestria
+Profesional
+Tecnologica
+
+-- razonamiento:
+All four levels present. Good.
+
+Now produce final answer in Spanish, brief, mention view used. Also mention that counts are distinct program names. Provide numbers.
+
+-- conclusion (paso 3):
+**Programas académicos distintos matriculados en 2025 por nivel de formación**
+
+| Nivel de formación | Programas distintos (por nombre) |
+|--------------------|----------------------------------|
+| Especialización    | 25 |
+| Maestría           | 29 |
+| Profesional        | 46 |
+| Tecnológica        | 23 |
+
+*Fuente utilizada:* la vista `v_matricula`, filtrada por `periodo_anio = 2025` y agrupada por el campo `nivel`. Los conteos se realizaron con `COUNT(DISTINCT programa_carrera)`, que corresponde al nombre de cada programa académico. No se encontraron grupos con menos de 5 estudiantes, por lo que no se aplicó ninguna agregación adicional.
+TIEMPO_TOTAL_S: 10.3

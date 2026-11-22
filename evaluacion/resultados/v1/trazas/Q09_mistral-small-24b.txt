@@ -1,0 +1,18 @@
+PREGUNTA (Q9): ¿Qué porcentaje de las encuestas de caracterización respondidas en 2025 corresponde a mujeres?
+MODELO: mistral-small:24b
+INICIO: 2026-11-20T23:37:44-05:00
+-- SQL [paso 1]:
+CREATE TEMP VIEW encuestas_2025 AS SELECT * FROM v_encuesta WHERE periodo_anio = 2025 AND sexo_norm IN ('M', 'F');
+
+(consulta ejecutada, sin columnas de resultado)
+
+-- SQL [paso 2]:
+SELECT sexo_norm, COUNT(*) AS cantidad FROM encuestas_2025 GROUP BY sexo_norm;
+
+sexo_norm	cantidad
+F	54757
+M	34742
+
+-- conclusion (paso 3):
+El 61.1% de las encuestas de caracterización respondidas en 2025 corresponde a mujeres.
+TIEMPO_TOTAL_S: 24.4

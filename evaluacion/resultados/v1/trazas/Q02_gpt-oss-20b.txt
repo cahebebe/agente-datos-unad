@@ -1,0 +1,12 @@
+PREGUNTA (Q2): ¿Cuántos estudiantes distintos estuvieron matriculados en la UNAD durante 2020?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T23:09:10-05:00
+-- SQL [paso 1]:
+SELECT COUNT(DISTINCT id_estudiante) AS num_estudiantes FROM v_matricula WHERE periodo_anio = 2020;
+
+num_estudiantes
+115840
+
+-- conclusion (paso 2):
+En 2020, la UNAD contó con **115 840 estudiantes distintos** matriculados.
+TIEMPO_TOTAL_S: 1.9

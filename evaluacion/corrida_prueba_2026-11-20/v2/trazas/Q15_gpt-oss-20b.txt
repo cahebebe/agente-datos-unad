@@ -1,0 +1,30 @@
+PREGUNTA (Q15): ¿Cuántos estudiantes distintos matriculados en 2022 son mujeres, cuántos hombres y cuántos intersexuales?
+MODELO: gpt-oss:20b
+INICIO: 2026-11-20T22:05:47-05:00
+-- SQL [paso 1]:
+SELECT sx.nombre AS sexo, COUNT(DISTINCT m.id_estudiante) AS num_estudiantes
+FROM v_matricula m
+JOIN dim_sexo sx ON sx.sexo_id = m.sexo
+WHERE m.periodo_anio = 2022
+GROUP BY sx.nombre
+ORDER BY sx.nombre;
+
+sexo	num_estudiantes
+Femenino	93161
+Intersexual	34
+Masculino	65300
+
+-- razonamiento:
+We have counts: Femenino 93,161; Intersexual 34; Masculino 65,300. Need to ensure k-anonymity: groups with less than 5? Intersexual group has 34 >5, fine. Provide answer in Spanish, brief, mention view used. Also note that counts are distinct students. Provide conclusion.
+
+-- conclusion (paso 2):
+**Estudiantes matriculados en 2022 (por sexo)**  
+
+| Sexo | Estudiantes distintos |
+|------|-----------------------|
+| Femenino | 93 161 |
+| Masculino | 65 300 |
+| Intersexual | 34 |
+
+*Fuente:* vista `v_matricula`, filtrada por `periodo_anio = 2022` y agrupada por `sexo_norm`. Los conteos corresponden a estudiantes únicos (`id_estudiante`). No se reportan grupos con menos de 5 estudiantes, por lo que la respuesta cumple la regla de k‑anonimato.
+TIEMPO_TOTAL_S: 5.7
